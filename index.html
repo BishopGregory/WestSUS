@@ -12,25 +12,14 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root {
-  --accent: #1a3a5c;
-  --bg: #f2f2f7;
-  --card: #ffffff;
-  --text: #1c1c1e;
-  --sec: #8e8e93;
-  --sep: #e5e5ea;
-  --red: #c02b2b;
-  --green: #2a7a2a;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --sec:#98989f; --sep:#2c2c2e; --accent:#7fb2e5; }
-}
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding-bottom:calc(64px + env(safe-area-inset-bottom)); }
+:root { --accent:#1a3a5c; --bg:#f2f2f7; --card:#fff; --text:#1c1c1e; --sec:#8e8e93; --sep:#e5e5ea; --red:#c02b2b; --green:#2a7a2a; --purple:#7a4fa0; }
+@media (prefers-color-scheme: dark) { :root { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --sec:#98989f; --sep:#2c2c2e; --accent:#7fb2e5; --purple:#b18cd0; } }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding-bottom:calc(66px + env(safe-area-inset-bottom)); }
 header { position:sticky; top:0; z-index:20; background:var(--bg); padding:12px 16px 8px; display:flex; align-items:center; justify-content:space-between; padding-left:calc(16px + env(safe-area-inset-left)); padding-right:calc(16px + env(safe-area-inset-right)); }
 header h1 { font-size:26px; margin:0; font-weight:800; }
-.hbtns { display:flex; gap:6px; }
-.hbtn { background:none; border:none; color:var(--accent); font-size:21px; cursor:pointer; min-width:44px; min-height:44px; display:flex; align-items:center; justify-content:center; border-radius:10px; }
+.hbtns { display:flex; gap:4px; }
+.hbtn { background:none; border:none; color:var(--accent); font-size:20px; cursor:pointer; min-width:42px; min-height:42px; display:flex; align-items:center; justify-content:center; border-radius:10px; }
 main { padding:0 12px; max-width:720px; margin:0 auto; }
 .card { background:var(--card); border-radius:12px; margin-bottom:10px; overflow:hidden; }
 .row { padding:11px 14px; border-bottom:0.5px solid var(--sep); cursor:pointer; }
@@ -47,30 +36,30 @@ main { padding:0 12px; max-width:720px; margin:0 auto; }
 .vprev { font-size:11px; color:var(--sec); margin-top:1px; }
 .vprev.gap { color:var(--red); }
 .vnotes { font-size:11px; color:var(--sec); font-style:italic; margin-top:1px; }
-.satrow { font-size:11px; color:#7a4fa0; background:rgba(140,80,200,0.08); border-radius:5px; padding:2px 7px; display:inline-block; margin-bottom:4px; }
+.satrow { font-size:11px; color:var(--purple); background:rgba(140,80,200,0.08); border-radius:5px; padding:2px 7px; display:inline-block; margin-bottom:4px; }
 .badge { font-size:10px; font-weight:700; padding:3px 7px; border-radius:99px; flex-shrink:0; }
 .done { opacity:0.45; }
 .done .vchurch { font-weight:400; }
 .today-row { box-shadow: inset 3px 0 0 var(--accent); }
 .unsynced { font-size:11px; color:var(--red); font-weight:600; }
 .tabbar { position:fixed; bottom:0; left:0; right:0; display:flex; background:var(--card); border-top:0.5px solid var(--sep); padding-bottom:env(safe-area-inset-bottom); padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); z-index:30; }
-.tab { flex:1; text-align:center; padding:8px 0 6px; font-size:10px; color:var(--sec); cursor:pointer; border:none; background:none; min-height:48px; }
-.tab .ti { font-size:22px; display:block; margin-bottom:1px; }
+.tab { flex:1; text-align:center; padding:7px 0 5px; font-size:9.5px; color:var(--sec); cursor:pointer; border:none; background:none; min-height:46px; }
+.tab .ti { font-size:20px; display:block; margin-bottom:1px; }
 .tab.active { color:var(--accent); font-weight:600; }
-.banner { position:fixed; bottom:calc(70px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:var(--card); border-radius:99px; padding:8px 16px; font-size:12px; box-shadow:0 4px 20px rgba(0,0,0,0.25); z-index:40; display:flex; gap:8px; align-items:center; max-width:90vw; }
+.banner { position:fixed; bottom:calc(72px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:var(--card); border-radius:99px; padding:8px 16px; font-size:12px; box-shadow:0 4px 20px rgba(0,0,0,0.25); z-index:40; display:flex; gap:8px; align-items:center; max-width:90vw; }
 .banner button { border:none; background:var(--accent); color:#fff; border-radius:99px; padding:6px 14px; font-size:12px; font-weight:600; cursor:pointer; }
 .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:50; display:flex; align-items:flex-end; justify-content:center; }
 .modal { background:var(--bg); width:100%; max-width:600px; max-height:92vh; border-radius:16px 16px 0 0; overflow-y:auto; padding:0 14px 30px; }
-.modal-hdr { position:sticky; top:0; background:var(--bg); display:flex; justify-content:space-between; align-items:center; padding:12px 2px 10px; z-index:5; }
+.modal-hdr { position:sticky; top:0; background:var(--bg); display:flex; justify-content:space-between; align-items:center; padding:12px 2px 10px; z-index:5; gap:6px; }
 .modal-hdr h2 { font-size:17px; margin:0; text-align:center; flex:1; }
-.mbtn { border:none; background:none; color:var(--accent); font-size:15px; cursor:pointer; font-weight:400; min-width:56px; min-height:44px; }
+.mbtn { border:none; background:none; color:var(--accent); font-size:15px; cursor:pointer; font-weight:400; min-width:52px; min-height:44px; }
 .mbtn.bold { font-weight:700; }
 .mbtn:disabled { opacity:0.4; }
 .fgroup { background:var(--card); border-radius:12px; margin-bottom:14px; overflow:hidden; }
 .frow { display:flex; justify-content:space-between; align-items:center; padding:11px 14px; border-bottom:0.5px solid var(--sep); font-size:15px; gap:10px; }
 .frow:last-child { border-bottom:none; }
 .frow label { flex-shrink:0; }
-.frow input[type=date], .frow input[type=text], .frow select, .frow textarea { border:none; background:none; color:var(--accent); font-size:15px; text-align:right; flex:1; min-width:0; outline:none; font-family:inherit; }
+.frow input, .frow select, .frow textarea { border:none; background:none; color:var(--accent); font-size:15px; text-align:right; flex:1; min-width:0; outline:none; font-family:inherit; }
 .frow textarea { text-align:left; resize:vertical; }
 .flabel { font-size:11px; font-weight:600; text-transform:uppercase; color:var(--sec); padding:0 14px 6px; letter-spacing:0.4px; }
 .danger { color:var(--red) !important; }
@@ -79,42 +68,42 @@ main { padding:0 12px; max-width:720px; margin:0 auto; }
 .psub { font-size:12px; color:var(--sec); margin-top:1px; }
 .ptag { font-size:10px; font-weight:700; padding:2px 7px; border-radius:99px; background:rgba(150,100,20,0.12); color:#8a6010; }
 .anniv { background:rgba(30,120,60,0.1); color:var(--green); font-size:11px; padding:2px 8px; border-radius:99px; font-weight:600; }
+.monk { background:rgba(140,80,200,0.12); color:var(--purple); font-size:10px; padding:2px 7px; border-radius:99px; font-weight:600; }
 .check { color:var(--accent); font-weight:700; }
 .small { font-size:12px; color:var(--sec); }
 .center { text-align:center; padding:40px 20px; color:var(--sec); }
 .spin { display:inline-block; width:22px; height:22px; border:2.5px solid var(--sep); border-top-color:var(--accent); border-radius:50%; animation:sp 0.8s linear infinite; }
 @keyframes sp { to { transform:rotate(360deg); } }
-.chip { display:inline-block; font-size:13px; padding:8px 14px; border-radius:99px; background:var(--card); margin:0 6px 8px 0; cursor:pointer; border:1px solid var(--sep); color:var(--text); }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+.chip { display:inline-block; font-size:13px; padding:7px 13px; border-radius:99px; background:var(--card); cursor:pointer; border:1px solid var(--sep); color:var(--text); }
 .chip.on { background:var(--accent); color:#fff; border-color:var(--accent); }
 .partline { display:flex; justify-content:space-between; padding:9px 14px; font-size:13px; border-bottom:0.5px solid var(--sep); cursor:pointer; }
 .assignee { color:var(--accent); font-weight:600; }
 .offline-note { background:rgba(200,140,30,0.12); color:#9a6a10; font-size:12px; padding:8px 12px; border-radius:10px; margin-bottom:10px; }
 a.tel { color:var(--accent); text-decoration:none; }
+.msgbox { background:var(--card); border-radius:10px; padding:12px 14px; font-size:13px; line-height:1.5; white-space:pre-wrap; margin-bottom:10px; }
+.dot { width:8px; height:8px; border-radius:99px; flex-shrink:0; display:inline-block; }
 </style>
 </head>
 <body>
-<header>
-  <h1 id="title">Schedule</h1>
-  <div class="hbtns" id="hbtns"></div>
-</header>
+<header><h1 id="title">Schedule</h1><div class="hbtns" id="hbtns"></div></header>
 <main id="main"></main>
-
 <nav class="tabbar">
   <button class="tab active" data-tab="schedule"><span class="ti">📅</span>Schedule</button>
   <button class="tab" data-tab="priests"><span class="ti">⛪</span>Priests</button>
   <button class="tab" data-tab="locations"><span class="ti">📍</span>Locations</button>
   <button class="tab" data-tab="liturgy"><span class="ti">📜</span>Liturgy</button>
+  <button class="tab" data-tab="feasts"><span class="ti">✨</span>Feasts</button>
+  <button class="tab" data-tab="search"><span class="ti">🔍</span>Search</button>
 </nav>
-
 <div id="banner"></div>
 <div id="modal"></div>
 
 <script src="data.js"></script>
 <script>
-/* ═══════════ Safe localStorage ═══════════ */
 const safeParse = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { localStorage.removeItem(k); return d; } };
 
-/* ═══════════ State ═══════════ */
+/* ═══ State ═══ */
 let rows = safeParse("sched_cache", []);
 let lastUpdated = localStorage.getItem("sched_updated") || null;
 let unscheduled = safeParse("unsched_cache", {churches:[], communities:[]});
@@ -123,73 +112,49 @@ let unsyncedRows = new Set();
 let pendingDeleteRows = new Set();
 let tab = "schedule";
 let distributions = safeParse("liturgy_dists", []);
-let priests = safeParse("priests_cache", []);   // fetched from the sheet's "Priests" tab
+let priests = safeParse("priests_cache", []);
+let priestsFetched = false;
+let notesStore = safeParse("westsus_notes_v1", {});          // { "First Last": [{date,text}] }
+let feasts = safeParse("westsus_feasts_v1", null);
+let customLocations = safeParse("custom_locations", []);
+let pQ = "", locSearch = "", searchQ = "", feastMode = "year";
+let locType = "all", locState = "All";
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* ═══════════ Date helpers ═══════════ */
+/* ═══ Dates ═══ */
 const FMTS = [/^([A-Za-z]{3,})\.? (\d{1,2}), (\d{4})$/, /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/];
 const MONTHS = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
 function parseSheetDate(s) {
-  if (!s) return null;
-  s = String(s).trim();
-  let m = s.match(FMTS[0]);
-  if (m) { const mo = MONTHS[m[1].slice(0,3).toLowerCase()]; if (mo === undefined) return null; return new Date(+m[3], mo, +m[2]); }
-  m = s.match(FMTS[1]);
-  if (m) return new Date(+m[3], +m[1]-1, +m[2]);
-  m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);            // ISO yyyy-MM-dd
-  if (m) return new Date(+m[1], +m[2]-1, +m[3]);
-  m = s.match(/^(\d{1,2})-([A-Za-z]{3,})-(\d{4})$/);        // d-MMM-yyyy
-  if (m) { const mo = MONTHS[m[2].slice(0,3).toLowerCase()]; if (mo === undefined) return null; return new Date(+m[3], mo, +m[1]); }
+  if (!s) return null; s = String(s).trim();
+  let m = s.match(FMTS[0]); if (m) { const mo = MONTHS[m[1].slice(0,3).toLowerCase()]; if (mo === undefined) return null; return new Date(+m[3], mo, +m[2]); }
+  m = s.match(FMTS[1]); if (m) return new Date(+m[3], +m[1]-1, +m[2]);
+  m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/); if (m) return new Date(+m[1], +m[2]-1, +m[3]);
+  m = s.match(/^(\d{1,2})-([A-Za-z]{3,})-(\d{4})$/); if (m) { const mo = MONTHS[m[2].slice(0,3).toLowerCase()]; if (mo === undefined) return null; return new Date(+m[3], mo, +m[1]); }
   return null;
 }
 function fmtSheetDate(d) { return d.toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"}); }
 function isoLocal(d) { return d ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}` : ""; }
 function today0() { const d = new Date(); d.setHours(0,0,0,0); return d; }
 function nextSunday() { const d = today0(); const dow = d.getDay(); if (dow !== 0) d.setDate(d.getDate() + (7 - dow)); return d; }
-// Parse an ISO/date string as LOCAL midnight (avoids the UTC day-shift bug)
 function pdate(s) { if (!s) return null; const m = String(s).match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); return m ? new Date(+m[1], +m[2]-1, +m[3]) : new Date(s); }
 
-/* ═══════════ Schedule row helpers ═══════════ */
-function rowKind(r) {
-  if (r.area === "MONTH") return "month";
-  if (r.area === "UNAVAIL") return "unavail";
-  if (r.area === "OPEN") return "open";
-  if (r.area === "TENTATIVE") return "tentative";
-  return "visit";
-}
-function isDone(r) {
-  if (r.area === "DONE" || r.area === "✓") return true;
-  const d = parseSheetDate(r.sunDate);
-  return d ? d < today0() : false;
-}
-function isToday(r) {
-  const d = parseSheetDate(r.sunDate);
-  return d && d.getTime() === today0().getTime();
-}
+/* ═══ Schedule helpers ═══ */
+function rowKind(r) { if (r.area === "MONTH") return "month"; if (r.area === "UNAVAIL") return "unavail"; if (r.area === "OPEN") return "open"; if (r.area === "TENTATIVE") return "tentative"; return "visit"; }
+function isDone(r) { if (r.area === "DONE" || r.area === "✓") return true; const d = parseSheetDate(r.sunDate); return d ? d < today0() : false; }
+function isToday(r) { const d = parseSheetDate(r.sunDate); return d && d.getTime() === today0().getTime(); }
 function gapDays(prev) { const m = (prev || "").match(/\((\d+)d\)/); return m ? +m[1] : null; }
 
-/* ═══════════ CSV parsing ═══════════ */
-function parseCSVLine(line) {
-  const out = []; let cur = "", q = false;
-  for (const ch of line) {
-    if (ch === '"') q = !q;
-    else if (ch === ',' && !q) { out.push(cur.trim()); cur = ""; }
-    else cur += ch;
-  }
-  out.push(cur.trim());
-  return out;
-}
+/* ═══ CSV ═══ */
+function parseCSVLine(line) { const out = []; let cur = "", q = false; for (const ch of line) { if (ch === '"') q = !q; else if (ch === ',' && !q) { out.push(cur.trim()); cur = ""; } else cur += ch; } out.push(cur.trim()); return out; }
 function parseCSV(csv) {
   const lines = csv.split("\n"), out = [], uns = {churches:[], communities:[]};
   lines.forEach((line, i) => {
     if (i < 3 || !line.trim()) return;
-    const c = parseCSVLine(line);
-    if (c.length < 7) return;
+    const c = parseCSVLine(line); if (c.length < 7) return;
     out.push({sheetRow:i+1, satDate:c[0], communityVisit:c[1], sunDate:c[2], churchVisit:c[3], area:c[4], previousVisit:c[5], notes:c[6]||""});
-    if (c[8]) uns.churches.push(c[8]);
-    if (c[9]) uns.communities.push(c[9]);
+    if (c[8]) uns.churches.push(c[8]); if (c[9]) uns.communities.push(c[9]);
   });
   return {rows: out, unscheduled: uns};
 }
@@ -203,11 +168,8 @@ function classify(r) {
   return r;
 }
 
-/* ═══════════ Networking ═══════════ */
-function persistCache() {
-  localStorage.setItem("sched_cache", JSON.stringify(rows));
-  localStorage.setItem("unsched_cache", JSON.stringify(unscheduled));
-}
+/* ═══ Networking ═══ */
+function persistCache() { localStorage.setItem("sched_cache", JSON.stringify(rows)); localStorage.setItem("unsched_cache", JSON.stringify(unscheduled)); }
 async function fetchSchedule() {
   loading = true; render();
   try {
@@ -216,53 +178,37 @@ async function fetchSchedule() {
     const csv = await res.text();
     if (/^\s*</.test(csv) || /<html|<!doctype/i.test(csv)) throw new Error("Unexpected response (not signed in?)");
     const parsed = parseCSV(csv);
-    const validRows = parsed.rows.filter(r => parseSheetDate(r.sunDate));
-    if (validRows.length > 3) {
-      rows = parsed.rows.map(classify);
-      unscheduled = parsed.unscheduled;
+    if (parsed.rows.filter(r => parseSheetDate(r.sunDate)).length > 3) {
+      rows = parsed.rows.map(classify); unscheduled = parsed.unscheduled;
       lastUpdated = new Date().toISOString();
       unsyncedRows.clear(); pendingDeleteRows.clear(); fetchError = null;
-      localStorage.setItem("sched_updated", lastUpdated);
-      persistCache();
-    } else {
-      throw new Error("Schedule data looked incomplete");
-    }
-  } catch (e) {
-    fetchError = e.message || "Network error";
-  }
+      localStorage.setItem("sched_updated", lastUpdated); persistCache();
+    } else throw new Error("Schedule data looked incomplete");
+  } catch (e) { fetchError = e.message || "Network error"; }
   loading = false; render();
 }
-let priestsFetched = false;
 async function fetchPriests() {
   try {
     const res = await fetch(WEBAPP_URL + "?action=getPriests", {cache:"no-store"});
-    if (res.ok) {
-      const j = await res.json();
-      if (j && Array.isArray(j.priests) && j.priests.length) {
-        priests = j.priests;
-        localStorage.setItem("priests_cache", JSON.stringify(priests));
-      }
-    }
-  } catch (e) { /* keep cached priests */ }
+    if (res.ok) { const j = await res.json(); if (j && Array.isArray(j.priests) && j.priests.length) { priests = j.priests; localStorage.setItem("priests_cache", JSON.stringify(priests)); } }
+  } catch (e) {}
   priestsFetched = true;
-  if (tab === "priests" || tab === "liturgy") render();
+  if (["priests","liturgy","search"].includes(tab)) render();
 }
 async function postAction(body, sheetRow, opts) {
   opts = opts || {};
-  syncMsg = {kind:"syncing", text:"Saving to Google Sheets…"}; renderBanner();
+  syncMsg = {kind:"syncing", text:"Saving…"}; renderBanner();
   pendingRetry = () => postAction(body, sheetRow, opts);
   try {
-    // text/plain avoids a CORS preflight, which Apps Script cannot answer
     const res = await fetch(WEBAPP_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(body)});
     const json = await res.json();
     if (json.error) throw new Error(json.error);
-    syncMsg = {kind:"ok", text:json.message || "Saved"};
-    pendingRetry = null;
+    syncMsg = {kind:"ok", text:json.message || "Saved"}; pendingRetry = null;
     if (sheetRow) unsyncedRows.delete(sheetRow);
     if (opts.onOk) opts.onOk();
     renderBanner();
     setTimeout(() => { if (syncMsg && syncMsg.kind === "ok") { syncMsg = null; renderBanner(); } }, 3000);
-    setTimeout(fetchSchedule, 2000);
+    setTimeout(opts.refetch || fetchSchedule, 2000);
     return true;
   } catch (e) {
     syncMsg = {kind:"fail", text:"Not saved: " + (e.message || "network error")};
@@ -273,23 +219,26 @@ async function postAction(body, sheetRow, opts) {
   }
 }
 
-/* ═══════════ Rendering ═══════════ */
+/* ═══ Router ═══ */
 function render() {
-  $("#title").textContent = {schedule:"Schedule", priests:"Priests", locations:"Locations", liturgy:"Liturgy"}[tab];
+  $("#title").textContent = {schedule:"Schedule", priests:"Priests", locations:"Locations", liturgy:"Liturgy", feasts:"Feasts", search:"Search"}[tab];
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
   const hb = $("#hbtns");
-  if (tab === "schedule") {
-    hb.innerHTML = '<button class="hbtn" onclick="openAdd()" title="Add visit">＋</button><button class="hbtn" onclick="exportICS()" title="Export to calendar">📆</button><button class="hbtn" onclick="openUnscheduled()" title="Unscheduled">☰</button><button class="hbtn" onclick="fetchSchedule()" title="Refresh">↻</button>';
-  } else if (tab === "liturgy") {
-    hb.innerHTML = '<button class="hbtn" onclick="openNewDist()" title="New distribution">＋</button>';
-  } else hb.innerHTML = "";
+  if (tab === "schedule") hb.innerHTML = '<button class="hbtn" onclick="openAdd()">＋</button><button class="hbtn" onclick="exportICS()">📆</button><button class="hbtn" onclick="openUnscheduled()">☰</button><button class="hbtn" onclick="fetchSchedule()">↻</button>';
+  else if (tab === "liturgy") hb.innerHTML = '<button class="hbtn" onclick="openNewDist()">＋</button>';
+  else if (tab === "feasts") hb.innerHTML = '<button class="hbtn" onclick="openFeastForm(null)">＋</button>';
+  else if (tab === "locations") hb.innerHTML = '<button class="hbtn" onclick="openLocationForm()">＋</button>';
+  else hb.innerHTML = "";
   const m = $("#main");
   if (tab === "schedule") m.innerHTML = renderSchedule();
-  else if (tab === "priests") m.innerHTML = renderPriests($("#psearch") ? $("#psearch").value : "");
+  else if (tab === "priests") m.innerHTML = renderPriests();
   else if (tab === "locations") m.innerHTML = renderLocations();
-  else m.innerHTML = renderLiturgy();
+  else if (tab === "liturgy") m.innerHTML = renderLiturgy();
+  else if (tab === "feasts") m.innerHTML = renderFeasts();
+  else if (tab === "search") m.innerHTML = renderSearch();
 }
 
+/* ═══ Schedule tab ═══ */
 function renderSchedule() {
   if (loading && !rows.length) return '<div class="center"><span class="spin"></span><br><br>Loading schedule…</div>';
   if (!rows.length) return `<div class="center">${fetchError ? esc(fetchError) + "<br><br>" : ""}<button class="chip" onclick="fetchSchedule()">Load schedule</button></div>`;
@@ -309,434 +258,445 @@ function renderSchedule() {
     const done = isDone(r), tdy = isToday(r);
     const col = AREA_COLORS[done ? "DONE" : (r.area in AREA_COLORS ? r.area : "OTHER")] || AREA_COLORS.OTHER;
     const gd = gapDays(r.previousVisit);
-    const sat = (r.satDate && r.communityVisit && !r.communityVisit.includes("TBD"))
-      ? `<div class="satrow">Sat ${esc(r.satDate)} · ${esc(r.communityVisit)}</div>` : "";
-    h += `<div class="row ${done ? "done" : ""} ${tdy ? "today-row" : ""}" onclick="openEdit(${r.sheetRow})">
-      ${sat}
+    const sat = (r.satDate && r.communityVisit && !r.communityVisit.includes("TBD")) ? `<div class="satrow">Sat ${esc(r.satDate)} · ${esc(r.communityVisit)}</div>` : "";
+    h += `<div class="row ${done?"done":""} ${tdy?"today-row":""}" onclick="openEdit(${r.sheetRow})">${sat}
       <div class="vrow">
-        <div class="vdate" style="color:${done ? "var(--sec)" : col.fg}">${done ? "✓ " : tdy ? "▸ " : ""}${esc(r.sunDate)}</div>
-        <div class="vmain">
-          <div class="vchurch">${esc(r.churchVisit)}${unsyncedRows.has(r.sheetRow) ? ' <span class="unsynced">⚠︎ not saved</span>' : ""}</div>
-          ${!done && r.previousVisit ? `<div class="vprev ${gd > 400 ? "gap" : ""}">↺ ${esc(r.previousVisit)}</div>` : ""}
-          ${!done && r.notes ? `<div class="vnotes">${esc(r.notes)}</div>` : ""}
-        </div>
-        ${!done && r.area ? `<span class="badge" style="background:${col.bg};color:${col.fg}">${esc(r.area)}</span>` : ""}
-      </div>
-    </div>`;
+        <div class="vdate" style="color:${done?"var(--sec)":col.fg}">${done?"✓ ":tdy?"▸ ":""}${esc(r.sunDate)}</div>
+        <div class="vmain"><div class="vchurch">${esc(r.churchVisit)}${unsyncedRows.has(r.sheetRow)?' <span class="unsynced">⚠︎ not saved</span>':""}</div>
+          ${!done && r.previousVisit ? `<div class="vprev ${gd>400?"gap":""}">↺ ${esc(r.previousVisit)}</div>`:""}
+          ${!done && r.notes ? `<div class="vnotes">${esc(r.notes)}</div>`:""}</div>
+        ${!done && r.area ? `<span class="badge" style="background:${col.bg};color:${col.fg}">${esc(r.area)}</span>`:""}
+      </div></div>`;
   }
   closeCard();
   if (lastUpdated) h += `<div class="center small">Last updated ${new Date(lastUpdated).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}</div>`;
   return h;
 }
-
-/* ═══════════ Calendar export (.ics) ═══════════ */
 function icsEsc(s) { return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"); }
 function icsDate(d) { return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`; }
 function exportICS() {
   const ev = [];
-  const addEvent = (d, title, notes, uid) => {
-    const end = new Date(d); end.setDate(end.getDate() + 1);
-    const lines = ["BEGIN:VEVENT", "UID:" + uid + "@westsus", "DTSTART;VALUE=DATE:" + icsDate(d),
-      "DTEND;VALUE=DATE:" + icsDate(end), "SUMMARY:" + icsEsc(title)];
-    if (notes) lines.push("DESCRIPTION:" + icsEsc(notes));
-    lines.push("END:VEVENT");
-    ev.push(lines.join("\r\n"));
-  };
+  const add = (d, title, notes, uid) => { const end = new Date(d); end.setDate(end.getDate()+1); const L = ["BEGIN:VEVENT","UID:"+uid+"@westsus","DTSTART;VALUE=DATE:"+icsDate(d),"DTEND;VALUE=DATE:"+icsDate(end),"SUMMARY:"+icsEsc(title)]; if (notes) L.push("DESCRIPTION:"+icsEsc(notes)); L.push("END:VEVENT"); ev.push(L.join("\r\n")); };
   for (const r of rows) {
     if (rowKind(r) !== "visit" || isDone(r) || !r.churchVisit) continue;
-    const d = parseSheetDate(r.sunDate);
-    if (d) addEvent(d, r.churchVisit, r.notes, `v-${r.sheetRow}-${icsDate(d)}`);
-    if (r.satDate && r.communityVisit && !r.communityVisit.includes("TBD")) {
-      const sd = parseSheetDate(r.satDate);
-      if (sd) addEvent(sd, r.communityVisit, "", `s-${r.sheetRow}-${icsDate(sd)}`);
-    }
+    const d = parseSheetDate(r.sunDate); if (d) add(d, r.churchVisit, r.notes, `v-${r.sheetRow}-${icsDate(d)}`);
+    if (r.satDate && r.communityVisit && !r.communityVisit.includes("TBD")) { const sd = parseSheetDate(r.satDate); if (sd) add(sd, r.communityVisit, "", `s-${r.sheetRow}-${icsDate(sd)}`); }
   }
   if (!ev.length) { alert("No upcoming visits to export."); return; }
-  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//WestSUS//Schedule//EN","CALSCALE:GREGORIAN", ...ev, "END:VCALENDAR"].join("\r\n");
-  const blob = new Blob([ics], {type:"text/calendar"});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url; a.download = "westsus-schedule.ics"; document.body.appendChild(a); a.click();
-  document.body.removeChild(a);
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//WestSUS//Schedule//EN","CALSCALE:GREGORIAN",...ev,"END:VCALENDAR"].join("\r\n");
+  const url = URL.createObjectURL(new Blob([ics], {type:"text/calendar"}));
+  const a = document.createElement("a"); a.href = url; a.download = "westsus-schedule.ics"; document.body.appendChild(a); a.click(); document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-/* ═══════════ Priests tab ═══════════ */
+/* ═══ Priests tab ═══ */
 function priestRank(p) { return PDF_RANK[p.first + " " + p.last] ?? (p.rank != null ? p.rank : 999); }
-function yearsSince(dstr) {
-  const d = pdate(dstr); if (!d) return 0;
-  const n = new Date();
-  let y = n.getFullYear() - d.getFullYear();
-  if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) y--;
-  return y;
-}
-function annivSoon(dstr) {
-  const d = pdate(dstr); if (!d) return null;
-  const n = today0();
-  const next = new Date(n.getFullYear(), d.getMonth(), d.getDate());
-  if (next < n) next.setFullYear(n.getFullYear() + 1);
-  const diff = Math.round((next - n) / 86400000);
-  return diff <= 14 ? diff : null;
-}
-function renderPriests(q) {
+function yearsSince(dstr) { const d = pdate(dstr); if (!d) return 0; const n = new Date(); let y = n.getFullYear() - d.getFullYear(); if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) y--; return y; }
+function nextAnniv(dstr) { const d = pdate(dstr); if (!d) return null; const t = today0(); let nx = new Date(t.getFullYear(), d.getMonth(), d.getDate()); if (nx < t) nx.setFullYear(t.getFullYear()+1); return {days: Math.round((nx-t)/86400000), short: nx.toLocaleDateString("en-US",{month:"short",day:"numeric"})}; }
+function annivBadge(dstr) { const a = nextAnniv(dstr); if (!a) return null; return a.days === 0 ? "🎉 today!" : a.days + "d"; }
+function fullName(p) { return (p.first + " " + p.last).trim(); }
+function renderPriests() {
   if (!priests.length) return priestsFetched
     ? '<div class="center">No priests loaded yet.<br><br>Set up the “Priests” tab in Google Sheets (see APPS_SCRIPT_priests.gs.txt), then reopen.</div>'
     : '<div class="center"><span class="spin"></span><br><br>Loading priests…</div>';
+  return `<input class="search" id="psearch" placeholder="Search ${priests.length} priests…" value="${esc(pQ)}" oninput="pQ=this.value;updateList('plist',priestListHTML())"><div id="plist">${priestListHTML()}</div>`;
+}
+function priestListHTML() {
+  const q = pQ.trim().toLowerCase();
   const sorted = [...priests].sort((a,b) => priestRank(a) - priestRank(b));
-  const f = q ? sorted.filter(p => (p.first + " " + p.last + " " + p.church).toLowerCase().includes(q.toLowerCase())) : sorted;
-  let h = `<input class="search" id="psearch" placeholder="Search ${priests.length} priests…" value="${esc(q||"")}" oninput="render()">`;
-  h += '<div class="card">';
+  const f = q ? sorted.filter(p => (fullName(p) + " " + p.church).toLowerCase().includes(q)) : sorted;
+  let h = '<div class="card">';
   for (const p of f) {
-    const full = p.first + " " + p.last;
     const heg = !!p.hegumen;
-    const a = annivSoon(p.priesthood);
-    h += `<div class="row" onclick="openPriest('${esc(full)}')">
+    const soon = nextAnniv(p.priesthood);
+    const badge = soon && soon.days <= 14;
+    h += `<div class="row" onclick="openPriest('${esc(fullName(p)).replace(/'/g,"\\'")}')">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <div>
-          <div class="pname">Fr. ${esc(full)} ${heg ? '<span class="ptag">Hegumen</span>' : ""}</div>
-          <div class="psub">${esc(p.church)} · ${yearsSince(p.priesthood)} yrs</div>
-        </div>
-        ${a !== null ? `<span class="anniv">🎉 ${a === 0 ? "today!" : a + "d"}</span>` : ""}
-      </div>
-    </div>`;
+        <div><div class="pname">Fr. ${esc(fullName(p))} ${heg?'<span class="ptag">Hegumen</span>':""}</div>
+        <div class="psub">${esc(p.church)} · ${yearsSince(p.priesthood)} yrs</div></div>
+        ${badge?`<span class="anniv">${soon.days===0?"🎉 today!":"🎉 "+soon.days+"d"}</span>`:""}
+      </div></div>`;
   }
-  h += "</div>";
-  return h;
+  return h + (f.length ? "" : '<div class="row small">No matches</div>') + "</div>";
 }
 function openPriest(name) {
-  const p = priests.find(x => x.first + " " + x.last === name);
-  if (!p) return;
-  const pd = pdate(p.priesthood);
+  const p = priests.find(x => fullName(x) === name); if (!p) return;
+  const pd = pdate(p.priesthood), hd = pdate(p.hegumen);
   const rank = PDF_RANK[name] ?? (p.rank != null ? p.rank : "—");
+  const notes = notesStore[name] || [];
+  const annivRow = (dstr, label) => { const a = nextAnniv(dstr); if (!a) return ""; return `<div class="frow"><label>${a.days===0?"Anniversary":"Next "+label+" anniv."}</label><span class="small">${a.days===0?"Today! 🎉":"In "+a.days+(a.days===1?" day":" days")+" ("+a.short+")"}</span></div>`; };
   showModal(`
-    <div class="modal-hdr"><button class="mbtn" onclick="closeModal()">Close</button><h2>Fr. ${esc(name)}</h2><span style="width:56px"></span></div>
+    <div class="modal-hdr"><button class="mbtn" onclick="closeModal()">Close</button><h2>Fr. ${esc(name)}</h2><button class="mbtn" onclick="openPriestForm('${esc(name).replace(/'/g,"\\'")}')">Edit</button></div>
     <div class="fgroup">
       <div class="frow"><label>Church</label><span class="small">${esc(p.church)}</span></div>
-      <div class="frow"><label>Phone</label><a class="tel" href="tel:${p.phone}">${p.phone.replace(/(\d{3})(\d{3})(\d{4})/, "($1) $2-$3")}</a></div>
-      <div class="frow"><label>Priesthood</label><span class="small">${pd ? pd.toLocaleDateString("en-US", {month:"long", day:"numeric", year:"numeric"}) + ` (${yearsSince(p.priesthood)} yrs)` : "—"}</span></div>
-      ${p.hegumen ? `<div class="frow"><label>Hegumen</label><span class="small">${pdate(p.hegumen).toLocaleDateString("en-US", {month:"long", day:"numeric", year:"numeric"})}</span></div>` : ""}
+      ${p.phone?`<div class="frow"><label>Phone</label><a class="tel" href="tel:${esc(p.phone)}">${esc(String(p.phone).replace(/(\d{3})(\d{3})(\d{4})/, "($1) $2-$3"))}</a></div>`:""}
       <div class="frow"><label>Diocesan rank</label><span class="small">#${rank}</span></div>
     </div>
+    ${pd?`<div class="flabel">Priesthood</div><div class="fgroup">
+      <div class="frow"><label>Ordained</label><span class="small">${pd.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</span></div>
+      <div class="frow"><label>Years of service</label><span class="small">${yearsSince(p.priesthood)} years</span></div>
+      ${annivRow(p.priesthood,"priesthood")}</div>`:""}
+    ${hd?`<div class="flabel">Hegumen elevation</div><div class="fgroup">
+      <div class="frow"><label>Elevated</label><span class="small">${hd.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</span></div>
+      <div class="frow"><label>Years as Hegumen</label><span class="small">${yearsSince(p.hegumen)} years</span></div>
+      ${annivRow(p.hegumen,"hegumen")}</div>`:""}
+    <div class="flabel">Anniversary message</div>
+    <div class="fgroup"><div class="frow" style="justify-content:center"><button class="mbtn" onclick="copyAnnivMsg('${esc(p.first).replace(/'/g,"\\'")}')">📋 Copy anniversary message</button></div></div>
+    <div class="flabel">Private notes ${notes.length?"("+notes.length+")":""}</div>
+    <div class="fgroup"><div class="frow" style="justify-content:center"><button class="mbtn" onclick="openNotes('${esc(name).replace(/'/g,"\\'")}')">🔒 View / add notes</button></div></div>
   `);
 }
-
-/* ═══════════ Locations tab ═══════════ */
-function renderLocations() {
-  const schedNames = new Set(rows.map(r => (r.churchVisit || "").trim().toLowerCase()));
-  let h = "";
-  for (const reg of LOCATIONS_BY_REGION) {
-    h += `<div class="month-hdr">${esc(reg.label)}</div><div class="card">`;
-    for (const loc of reg.locations) {
-      const on = schedNames.has(loc.toLowerCase());
-      h += `<div class="row" style="display:flex;justify-content:space-between;align-items:center">
-        <span style="${on ? "color:var(--sec);text-decoration:line-through" : ""}">${esc(loc)}</span>
-        <span style="width:8px;height:8px;border-radius:99px;background:${on ? "var(--sep)" : "var(--red)"}"></span>
-      </div>`;
-    }
-    h += "</div>";
-  }
-  h += '<div class="center small">Red dot = not yet scheduled this rotation</div>';
-  return h;
+function copyAnnivMsg(first) {
+  const msg = `Beloved Abouna ${first},\nBlessed and joyful anniversary! It is a joy and a blessing to be serving with kodsak. I pray that Christ our Good Shepherd will continue to strengthen you, fill you with His grace, grant you spiritual joy and good health, and abundantly bless your family and your service for many peaceful and fruitful years to come.\nPray for me.`;
+  navigator.clipboard.writeText(msg).then(() => alert("Anniversary message copied for Abouna " + first));
+}
+function saveNotes() { localStorage.setItem("westsus_notes_v1", JSON.stringify(notesStore)); }
+function openNotes(name) {
+  const notes = notesStore[name] || [];
+  let h = `<div class="modal-hdr"><button class="mbtn" onclick="openPriest('${esc(name).replace(/'/g,"\\'")}')">Back</button><h2>Notes</h2><button class="mbtn bold" onclick="addNotePrompt('${esc(name).replace(/'/g,"\\'")}')">＋</button></div>
+    <div class="small" style="padding:0 4px 10px">Fr. ${esc(name)} · private, saved on this device</div>`;
+  if (!notes.length) h += '<div class="center">No notes yet. Tap ＋ to add one.</div>';
+  else { h += '<div class="fgroup">'; notes.forEach((n,i) => { h += `<div class="frow" style="align-items:flex-start"><div style="text-align:left;flex:1"><div style="white-space:pre-wrap">${esc(n.text)}</div><div class="small" style="margin-top:3px">${esc(n.date)}</div></div><button class="mbtn danger" onclick="delNote('${esc(name).replace(/'/g,"\\'")}',${i})">✕</button></div>`; }); h += '</div>'; }
+  showModal(h);
+}
+function addNotePrompt(name) {
+  const t = prompt("New private note for Fr. " + name + ":"); if (!t || !t.trim()) return;
+  if (!notesStore[name]) notesStore[name] = [];
+  notesStore[name].unshift({date: new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}), text: t.trim()});
+  saveNotes(); openNotes(name);
+}
+function delNote(name, i) { notesStore[name].splice(i,1); if (!notesStore[name].length) delete notesStore[name]; saveNotes(); openNotes(name); }
+const PSTATES = ["TX","AZ","OK","NM"];
+function openPriestForm(name) {
+  const p = priests.find(x => fullName(x) === name); if (!p) return;
+  if (!p.row) { alert("This priest can't be edited until the roster loads from the sheet."); return; }
+  showModal(`
+    <div class="modal-hdr"><button class="mbtn" onclick="openPriest('${esc(name).replace(/'/g,"\\'")}')">Cancel</button><h2>Edit priest</h2><button class="mbtn bold" onclick="savePriest(${p.row})">Save</button></div>
+    <div class="flabel">Name</div><div class="fgroup">
+      <div class="frow"><label>First</label><input id="pf_first" value="${esc(p.first)}"></div>
+      <div class="frow"><label>Last</label><input id="pf_last" value="${esc(p.last)}"></div></div>
+    <div class="flabel">Assignment</div><div class="fgroup">
+      <div class="frow"><label>Church</label><input id="pf_church" value="${esc(p.church)}"></div>
+      <div class="frow"><label>State</label><select id="pf_state">${PSTATES.map(s=>`<option ${p.state===s?"selected":""}>${s}</option>`).join("")}</select></div></div>
+    <div class="flabel">Contact</div><div class="fgroup"><div class="frow"><label>Phone</label><input id="pf_phone" inputmode="tel" value="${esc(p.phone||"")}"></div></div>
+    <div class="flabel">Priesthood date</div><div class="fgroup"><div class="frow"><label>Date</label><input type="date" id="pf_priest" value="${esc(p.priesthood||"")}"></div></div>
+    <div class="flabel">Hegumen date (optional)</div><div class="fgroup"><div class="frow"><label>Date</label><input type="date" id="pf_heg" value="${esc(p.hegumen||"")}"></div></div>
+  `);
+}
+function savePriest(row) {
+  const first = $("#pf_first").value.trim(), church = $("#pf_church").value.trim();
+  if (!first || !church) { alert("First name and church are required."); return; }
+  const body = {action:"updatePriest", rowIndex:row, first, last:$("#pf_last").value.trim(), church, state:$("#pf_state").value, phone:$("#pf_phone").value.trim(), priesthood:$("#pf_priest").value, hegumen:$("#pf_heg").value};
+  const idx = priests.findIndex(x => x.row === row);
+  if (idx >= 0) { Object.assign(priests[idx], {first:body.first, last:body.last, church:body.church, state:body.state, phone:body.phone, priesthood:body.priesthood||null, hegumen:body.hegumen||null}); localStorage.setItem("priests_cache", JSON.stringify(priests)); }
+  closeModal(); render();
+  postAction(body, null, {refetch: fetchPriests});
 }
 
-/* ═══════════ Modals ═══════════ */
+/* ═══ Locations tab ═══ */
+function allLocations() { return [...LOCATIONS_FULL, ...customLocations]; }
+function renderLocations() {
+  const typeChips = [["all","All"],["church","Churches"],["community","Communities"]].map(([k,l]) => `<span class="chip ${locType===k?"on":""}" onclick="locType='${k}';render()">${l}</span>`).join("");
+  const stateChips = ["All","TX","AZ","OK","NM"].map(s => `<span class="chip ${locState===s?"on":""}" onclick="locState='${s}';render()">${s}</span>`).join("");
+  return `<div class="chips">${typeChips}</div><div class="chips">${stateChips}</div>
+    <input class="search" id="lsearch" placeholder="Search churches & communities…" value="${esc(locSearch)}" oninput="locSearch=this.value;updateList('llist',locListHTML())">
+    <div id="llist">${locListHTML()}</div>`;
+}
+function locListHTML() {
+  const q = locSearch.trim().toLowerCase();
+  const schedNames = new Set(rows.map(r => (r.churchVisit || "").trim().toLowerCase()));
+  let items = allLocations().filter(l => {
+    if (locType === "church" && l.isCommunity) return false;
+    if (locType === "community" && !l.isCommunity) return false;
+    if (locState !== "All" && l.state !== locState) return false;
+    if (q && !((l.name + " " + l.city).toLowerCase().includes(q))) return false;
+    return true;
+  }).sort((a,b) => a.state.localeCompare(b.state) || a.city.localeCompare(b.city));
+  if (!items.length) return '<div class="card"><div class="row small">No matches</div></div>';
+  let h = '<div class="card">';
+  for (const l of items) {
+    const disp = l.name + " · " + l.city;
+    const on = schedNames.has(disp.toLowerCase());
+    h += `<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div><div class="pname" style="font-weight:500;${on?"color:var(--sec)":""}">${esc(l.name)}</div><div class="psub">${esc(l.city)}, ${esc(l.state)} · ${l.isCommunity?"Community":"Church"}</div></div>
+      <span class="dot" style="background:${on?"var(--sep)":"var(--red)"}" title="${on?"scheduled":"not yet scheduled"}"></span></div>`;
+  }
+  return h + "</div>" + `<div class="center small">Red dot = not yet scheduled this rotation · ${items.length} shown</div>`;
+}
+function openLocationForm() {
+  showModal(`
+    <div class="modal-hdr"><button class="mbtn" onclick="closeModal()">Cancel</button><h2>Add location</h2><button class="mbtn bold" onclick="saveLocation()">Add</button></div>
+    <div class="fgroup">
+      <div class="frow"><label>Name</label><input id="lf_name" placeholder="e.g. St. Mark"></div>
+      <div class="frow"><label>City</label><input id="lf_city" placeholder="City"></div>
+      <div class="frow"><label>State</label><select id="lf_state">${PSTATES.map(s=>`<option>${s}</option>`).join("")}</select></div>
+      <div class="frow"><label>Community (not a full church)</label><input type="checkbox" id="lf_comm" style="flex:0;width:22px;height:22px"></div>
+    </div>
+    <div class="center small">Added locations are saved on this device.</div>`);
+}
+function saveLocation() {
+  const name = $("#lf_name").value.trim(), city = $("#lf_city").value.trim();
+  if (!name || !city) { alert("Name and city are required."); return; }
+  customLocations.push({name, city, state:$("#lf_state").value, isCommunity:$("#lf_comm").checked});
+  localStorage.setItem("custom_locations", JSON.stringify(customLocations));
+  closeModal(); render();
+}
+
+/* ═══ Shared modal + list helpers ═══ */
 function showModal(html) { $("#modal").innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`; }
 function closeModal() { $("#modal").innerHTML = ""; }
+function updateList(id, html) { const el = document.getElementById(id); if (el) el.innerHTML = html; }
 
+/* ═══ Schedule add/edit ═══ */
 const AREAS = ["DFW","HOU","SA","AZ","OK","NM","OTHER","FIXED","FEAST","DONE","OPEN","TENTATIVE"];
-function areaOptions(sel) {
-  let list = AREAS.slice();
-  if (sel && !list.includes(sel)) list = [sel, ...list];
-  return list.map(a => `<option ${sel === a ? "selected" : ""}>${esc(a)}</option>`).join("");
-}
+function areaOptions(sel) { let list = AREAS.slice(); if (sel && !list.includes(sel)) list = [sel, ...list]; return list.map(a => `<option ${sel===a?"selected":""}>${esc(a)}</option>`).join(""); }
 function churchOptions(sel) {
-  const all = LOCATIONS_BY_REGION.flatMap(r => r.locations);
-  const head = (sel && !all.includes(sel)) ? `<option value="${esc(sel)}" selected>${esc(sel)} (current)</option>` : "";
-  return head + LOCATIONS_BY_REGION.map(reg =>
-    `<optgroup label="${esc(reg.label)}">` +
-    reg.locations.map(l => `<option value="${esc(l)}" ${l === sel ? "selected" : ""} data-area="${reg.area}">${esc(l)}</option>`).join("") +
-    "</optgroup>").join("");
+  const inPicker = LOCATIONS_BY_REGION.flatMap(r => r.locations);
+  const head = (sel && !inPicker.includes(sel)) ? `<option value="${esc(sel)}" selected>${esc(sel)} (current)</option>` : "";
+  const custom = customLocations.length ? `<optgroup label="Added">${customLocations.map(l=>{const s=l.name+" · "+l.city; return `<option value="${esc(s)}" ${l.name+" · "+l.city===sel?"selected":""} data-area="OTHER">${esc(s)}</option>`;}).join("")}</optgroup>` : "";
+  return head + LOCATIONS_BY_REGION.map(reg => `<optgroup label="${esc(reg.label)}">` + reg.locations.map(l => `<option value="${esc(l)}" ${l===sel?"selected":""} data-area="${reg.area}">${esc(l)}</option>`).join("") + "</optgroup>").join("") + custom;
 }
-
 function visitForm(r) {
   const sun = r ? parseSheetDate(r.sunDate) : nextSunday();
   const sat = r ? parseSheetDate(r.satDate) : null;
-  return `
-    <div class="flabel">Sunday visit</div>
-    <div class="fgroup">
+  return `<div class="flabel">Sunday visit</div><div class="fgroup">
       <div class="frow"><label>Date</label><input type="date" id="f_sun" value="${isoLocal(sun)}"></div>
-      <div class="frow"><label>Church</label><select id="f_church" onchange="autoArea()"><option value="">Choose…</option>${churchOptions(r ? r.churchVisit : "")}</select></div>
-      <div class="frow"><label>Area</label><select id="f_area">${areaOptions(r ? r.area : "DFW")}</select></div>
-    </div>
-    <div class="flabel">Saturday community (optional)</div>
-    <div class="fgroup">
+      <div class="frow"><label>Church</label><select id="f_church" onchange="autoArea()"><option value="">Choose…</option>${churchOptions(r?r.churchVisit:"")}</select></div>
+      <div class="frow"><label>Area</label><select id="f_area">${areaOptions(r?r.area:"DFW")}</select></div></div>
+    <div class="flabel">Saturday community (optional)</div><div class="fgroup">
       <div class="frow"><label>Date</label><input type="date" id="f_sat" value="${isoLocal(sat)}"></div>
-      <div class="frow"><label>Community</label><input type="text" id="f_comm" placeholder="Community name" value="${esc(r ? r.communityVisit : "")}"></div>
-    </div>
-    <div class="flabel">Notes</div>
-    <div class="fgroup"><div class="frow"><textarea id="f_notes" rows="2" style="width:100%">${esc(r ? r.notes : "")}</textarea></div></div>
-  `;
+      <div class="frow"><label>Community</label><input id="f_comm" placeholder="Community name" value="${esc(r?r.communityVisit:"")}"></div></div>
+    <div class="flabel">Notes</div><div class="fgroup"><div class="frow"><textarea id="f_notes" rows="2" style="width:100%">${esc(r?r.notes:"")}</textarea></div></div>`;
 }
-function autoArea() {
-  const opt = $("#f_church").selectedOptions[0];
-  if (opt && opt.dataset.area) $("#f_area").value = opt.dataset.area;
-}
-function readForm() {
-  const f = v => v ? fmtSheetDate(new Date(v + "T12:00:00")) : "";
-  return {sunDate:f($("#f_sun").value), satDate:f($("#f_sat").value), church:$("#f_church").value, area:$("#f_area").value, community:$("#f_comm").value, notes:$("#f_notes").value};
-}
-function openAdd() {
-  showModal(`
-    <div class="modal-hdr"><button class="mbtn" onclick="closeModal()">Cancel</button><h2>Add planned visit</h2><button class="mbtn bold" onclick="saveAdd()">Add</button></div>
-    ${visitForm(null)}
-  `);
-}
+function autoArea() { const opt = $("#f_church").selectedOptions[0]; if (opt && opt.dataset.area) $("#f_area").value = opt.dataset.area; }
+function readForm() { const f = v => v ? fmtSheetDate(new Date(v + "T12:00:00")) : ""; return {sunDate:f($("#f_sun").value), satDate:f($("#f_sat").value), church:$("#f_church").value, area:$("#f_area").value, community:$("#f_comm").value, notes:$("#f_notes").value}; }
+function openAdd() { showModal(`<div class="modal-hdr"><button class="mbtn" onclick="closeModal()">Cancel</button><h2>Add planned visit</h2><button class="mbtn bold" onclick="saveAdd()">Add</button></div>${visitForm(null)}`); }
 function saveAdd() {
-  const f = readForm();
-  if (!f.sunDate || !f.church) { alert("Date and church are required."); return; }
-  // Optimistic insert in date order so it appears immediately (mirrors iOS applyLocalInsert)
+  const f = readForm(); if (!f.sunDate || !f.church) { alert("Date and church are required."); return; }
   const newRow = classify({sheetRow:0, sunDate:f.sunDate, satDate:f.satDate, churchVisit:f.church, communityVisit:f.community, area:f.area, notes:f.notes, previousVisit:""});
-  const nd = parseSheetDate(newRow.sunDate);
-  let idx = rows.length;
-  if (nd) {
-    let last = -1;
-    rows.forEach((r, i) => { const d = parseSheetDate(r.sunDate); if (d && d <= nd) last = i; });
-    if (last >= 0) idx = last + 1;
-    else { const fd = rows.findIndex(r => parseSheetDate(r.sunDate)); if (fd >= 0) idx = fd; }
-  }
-  rows.splice(idx, 0, newRow);
-  persistCache();
-  closeModal(); render();
+  const nd = parseSheetDate(newRow.sunDate); let idx = rows.length;
+  if (nd) { let last = -1; rows.forEach((r,i) => { const d = parseSheetDate(r.sunDate); if (d && d <= nd) last = i; }); if (last >= 0) idx = last+1; else { const fd = rows.findIndex(r => parseSheetDate(r.sunDate)); if (fd >= 0) idx = fd; } }
+  rows.splice(idx, 0, newRow); persistCache(); closeModal(); render();
   postAction({action:"addVisit", satDate:f.satDate, community:f.community, sunDate:f.sunDate, church:f.church, area:f.area, notes:f.notes});
 }
-function openEdit(sheetRow) {
-  const r = rows.find(x => x.sheetRow === sheetRow);
-  if (!r) return;
-  if (rowKind(r) !== "visit") return;   // don't edit month/open/unavailable rows
-  showModal(`
-    <div class="modal-hdr"><button class="mbtn" onclick="closeModal()">Cancel</button><h2>Edit visit</h2><button class="mbtn bold" onclick="saveEdit(${sheetRow})">Save</button></div>
-    ${visitForm(r)}
-    <div class="fgroup"><div class="frow" style="justify-content:center"><button class="mbtn danger" onclick="deleteVisit(${sheetRow})">Delete this visit</button></div></div>
-  `);
-}
+function openEdit(sheetRow) { const r = rows.find(x => x.sheetRow === sheetRow); if (!r || rowKind(r) !== "visit") return; showModal(`<div class="modal-hdr"><button class="mbtn" onclick="closeModal()">Cancel</button><h2>Edit visit</h2><button class="mbtn bold" onclick="saveEdit(${sheetRow})">Save</button></div>${visitForm(r)}<div class="fgroup"><div class="frow" style="justify-content:center"><button class="mbtn danger" onclick="deleteVisit(${sheetRow})">Delete this visit</button></div></div>`); }
 function saveEdit(sheetRow) {
-  const f = readForm();
-  if (!f.sunDate || !f.church) { alert("Date and church are required."); return; }
-  const idx = rows.findIndex(x => x.sheetRow === sheetRow);
-  const prev = idx >= 0 ? (rows[idx].previousVisit || "") : "";
+  const f = readForm(); if (!f.sunDate || !f.church) { alert("Date and church are required."); return; }
+  const idx = rows.findIndex(x => x.sheetRow === sheetRow); const prev = idx >= 0 ? (rows[idx].previousVisit || "") : "";
   if (idx >= 0) Object.assign(rows[idx], {sunDate:f.sunDate, satDate:f.satDate, churchVisit:f.church, area:f.area, communityVisit:f.community, notes:f.notes});
-  persistCache();
-  closeModal(); render();
+  persistCache(); closeModal(); render();
   postAction({action:"updateVisit", rowIndex:sheetRow, satDate:f.satDate, community:f.community, sunDate:f.sunDate, church:f.church, area:f.area, previousVisit:prev, notes:f.notes}, sheetRow);
 }
-function deleteVisit(sheetRow) {
-  const r = rows.find(x => x.sheetRow === sheetRow);
-  if (!r) return;
-  if (!confirm(`Delete this visit?\n${r.sunDate} — ${r.churchVisit}`)) return;
-  // Hide it (don't mutate sheetRow map) until the server confirms; a failure just un-hides it.
-  pendingDeleteRows.add(sheetRow);
-  closeModal(); render();
-  postAction({action:"deleteVisit", rowIndex:sheetRow}, sheetRow, { onFail: () => { pendingDeleteRows.delete(sheetRow); } });
-}
+function deleteVisit(sheetRow) { const r = rows.find(x => x.sheetRow === sheetRow); if (!r) return; if (!confirm(`Delete this visit?\n${r.sunDate} — ${r.churchVisit}`)) return; pendingDeleteRows.add(sheetRow); closeModal(); render(); postAction({action:"deleteVisit", rowIndex:sheetRow}, sheetRow, {onFail: () => { pendingDeleteRows.delete(sheetRow); }}); }
 function openUnscheduled() {
   const schedNames = new Set(rows.map(r => (r.churchVisit || "").trim().toLowerCase()));
-  const item = n => {
-    const on = schedNames.has(n.trim().toLowerCase());
-    return `<div class="frow"><span style="${on ? "color:var(--sec);text-decoration:line-through" : ""}">${esc(n)}</span><span style="width:8px;height:8px;border-radius:99px;background:${on ? "var(--sep)" : "var(--red)"};flex-shrink:0"></span></div>`;
-  };
-  showModal(`
-    <div class="modal-hdr"><button class="mbtn" onclick="closeModal()">Close</button><h2>Unscheduled</h2><span style="width:56px"></span></div>
-    <div class="flabel">Churches</div><div class="fgroup">${unscheduled.churches.map(item).join("") || '<div class="frow small">—</div>'}</div>
-    <div class="flabel">Communities</div><div class="fgroup">${unscheduled.communities.map(item).join("") || '<div class="frow small">—</div>'}</div>
-    <div class="center small">Red = not yet scheduled this rotation</div>
-  `);
+  const item = n => { const on = schedNames.has(n.trim().toLowerCase()); return `<div class="frow"><span style="${on?"color:var(--sec);text-decoration:line-through":""}">${esc(n)}</span><span class="dot" style="background:${on?"var(--sep)":"var(--red)"}"></span></div>`; };
+  showModal(`<div class="modal-hdr"><button class="mbtn" onclick="closeModal()">Close</button><h2>Unscheduled</h2><span style="width:52px"></span></div>
+    <div class="flabel">Churches</div><div class="fgroup">${unscheduled.churches.map(item).join("")||'<div class="frow small">—</div>'}</div>
+    <div class="flabel">Communities</div><div class="fgroup">${unscheduled.communities.map(item).join("")||'<div class="frow small">—</div>'}</div>
+    <div class="center small">Red = not yet scheduled this rotation</div>`);
 }
 
-/* ═══════════ Liturgy tab ═══════════ */
+/* ═══ Liturgy tab ═══ */
 const SENIOR_CLERGY = [
   {name:"Youssef", title:"His Eminence Metropolitan", church:"Diocese of the Southern USA"},
   {name:"Basil", title:"His Grace Bishop", church:"Diocese of the Southern USA"},
   {name:"Gregory", title:"His Grace Bishop", church:"Diocese of the Southern USA (West)"},
 ];
 function rankOf(name) {
-  const s = SENIOR_CLERGY.findIndex(c => c.name === name);
-  if (s >= 0) return -100 + s;
+  const s = SENIOR_CLERGY.findIndex(c => c.name === name); if (s >= 0) return -100 + s;
   if (PDF_RANK[name] != null) return PDF_RANK[name];
-  const p = priests.find(x => x.first + " " + x.last === name);
-  if (p && p.rank != null) return p.rank;
+  const p = priests.find(x => fullName(x) === name); if (p && p.rank != null) return p.rank;
   return 999;
 }
-let _pickerPool = [];
 function saveDists() { localStorage.setItem("liturgy_dists", JSON.stringify(distributions)); }
 function renderLiturgy() {
-  let h = '<div class="offline-note">Distributions are saved on this device only (not synced). Use “Copy full text” to share.</div>';
+  let h = '<div class="offline-note">Distributions are saved on this device only. Use “Copy full text” to share.</div>';
   if (!distributions.length) return h + '<div class="center">No liturgy distributions yet.<br><br><button class="chip" onclick="openNewDist()">＋ New distribution</button></div>';
   h += '<div class="card">';
-  distributions.forEach((d, i) => {
-    const assigned = d.entries.filter(e => e.parts.length).length;
-    h += `<div class="row" onclick="openDist(${i})">
-      <div class="pname">${new Date(d.date + "T12:00:00").toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric", year:"numeric"})}</div>
-      <div class="psub">${esc(d.region || "")} · ${d.entries.length} clergy · ${assigned} with parts</div>
-    </div>`;
-  });
+  distributions.forEach((d,i) => { const assigned = d.entries.filter(e => e.parts.length).length; h += `<div class="row" onclick="openDist(${i})"><div class="pname">${new Date(d.date+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})}</div><div class="psub">${esc(d.region||"")} · ${d.entries.length} clergy · ${assigned} with parts</div></div>`; });
   return h + "</div>";
 }
 function openNewDist() {
-  const iso = isoLocal(nextSunday());
-  showModal(`
-    <div class="modal-hdr"><button class="mbtn" onclick="closeModal()">Cancel</button><h2>New distribution</h2><button class="mbtn bold" onclick="createDist()">Create</button></div>
+  showModal(`<div class="modal-hdr"><button class="mbtn" onclick="closeModal()">Cancel</button><h2>New distribution</h2><button class="mbtn bold" onclick="createDist()">Create</button></div>
     <div class="fgroup">
-      <div class="frow"><label>Date</label><input type="date" id="d_date" value="${iso}"></div>
-      <div class="frow"><label>Region/Church</label><input type="text" id="d_region" placeholder="e.g. St. Mary Colleyville"></div>
+      <div class="frow"><label>Date</label><input type="date" id="d_date" value="${isoLocal(nextSunday())}"></div>
+      <div class="frow"><label>Region/Church</label><input id="d_region" placeholder="e.g. St. Mary Colleyville"></div>
       <div class="frow"><label>Commemoration</label><select id="d_comm"><option value="1">1 part</option><option value="2">2 parts</option><option value="3">3 parts</option></select></div>
-      <div class="frow"><label>Water litany parts</label><select id="d_water"><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
-    </div>
-    <div class="flabel">Notes</div>
-    <div class="fgroup"><div class="frow"><textarea id="d_notes" rows="2" style="width:100%"></textarea></div></div>
-    <div class="center small">Add the clergy present next, then auto-assign by seniority.</div>
-  `);
+      <div class="frow"><label>Water litany parts</label><select id="d_water"><option>1</option><option>2</option><option>3</option><option>4</option></select></div></div>
+    <div class="flabel">Notes</div><div class="fgroup"><div class="frow"><textarea id="d_notes" rows="2" style="width:100%"></textarea></div></div>
+    <div class="center small">Add clergy (by region) and auto-assign next.</div>`);
 }
-function createDist() {
-  const d = {date:$("#d_date").value, region:$("#d_region").value, comm:+$("#d_comm").value, water:+$("#d_water").value, notes:$("#d_notes").value, entries:[]};
-  distributions.unshift(d); saveDists();
-  closeModal(); openDist(0);
-}
+function createDist() { distributions.unshift({date:$("#d_date").value, region:$("#d_region").value, comm:+$("#d_comm").value, water:+$("#d_water").value, notes:$("#d_notes").value, entries:[]}); saveDists(); closeModal(); openDist(0); }
 function distClergyPool() {
   const senior = SENIOR_CLERGY.map(c => ({name:c.name, title:c.title, church:c.church, group:"Senior"}));
-  const west = priests.map(p => ({name:p.first + " " + p.last, title:"Fr.", church:p.church, group:"WestSUS"}));
+  const west = priests.map(p => ({name:fullName(p), title:"Fr.", church:p.church, group:"WestSUS", state:p.state}));
   const fl = FLORIDA_CLERGY.map(c => ({name:c[0], title:"Fr.", church:c[1], group:"Florida"}));
   const cn = CENTRAL_CLERGY.map(c => ({name:c[0], title:"Fr.", church:c[1], group:"Central"}));
   return [...senior, ...west, ...fl, ...cn].sort((a,b) => rankOf(a.name) - rankOf(b.name));
 }
 function entryTitle(en) { return en.title || "Fr."; }
 function openDist(i) {
-  const d = distributions[i];
-  const parts = buildParts(d.comm, d.water, d.date);
+  const d = distributions[i]; const parts = buildParts(d.comm, d.water, d.date);
   const assignedIds = new Set(d.entries.flatMap(e => e.parts));
-  let h = `
-    <div class="modal-hdr"><button class="mbtn" onclick="closeModal();render()">Done</button><h2>${new Date(d.date + "T12:00:00").toLocaleDateString("en-US", {month:"short", day:"numeric"})}${d.region ? " · " + esc(d.region) : ""}</h2><button class="mbtn danger" onclick="delDist(${i})">Delete</button></div>
-    <div style="margin-bottom:10px">
-      <button class="chip" onclick="openClergyPicker(${i})">＋ Clergy</button>
-      <button class="chip" onclick="autoAssign(${i})">⚡ Auto-assign</button>
-      <button class="chip" onclick="copyDist(${i})">📋 Copy full text</button>
-    </div>`;
-  if (!d.entries.length) h += '<div class="center small">Add the clergy who are present, then auto-assign.</div>';
+  let h = `<div class="modal-hdr"><button class="mbtn" onclick="closeModal();render()">Done</button><h2>${new Date(d.date+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"})}${d.region?" · "+esc(d.region):""}</h2><button class="mbtn danger" onclick="delDist(${i})">Delete</button></div>
+    <div class="chips"><span class="chip" onclick="openClergyPicker(${i})">＋ Clergy</span><span class="chip" onclick="autoAssign(${i})">⚡ Auto-assign</span><span class="chip" onclick="copyDist(${i})">📋 Copy full text</span></div>`;
+  if (!d.entries.length) h += '<div class="center small">Add the clergy who are present (＋ Clergy), then auto-assign.</div>';
   for (let e = 0; e < d.entries.length; e++) {
     const en = d.entries[e];
-    h += `<div class="fgroup">
-      <div class="frow"><span class="assignee">${esc(entryTitle(en))} ${esc(en.name)} <span class="small">${rankOf(en.name) < 0 ? "" : "#" + (PDF_RANK[en.name] || "—")}</span></span>
-        <span><button class="mbtn" onclick="copyEntry(${i},${e})">✉︎</button><button class="mbtn danger" onclick="removeEntry(${i},${e})">✕</button></span></div>
-      ${parts.map(p => `<div class="partline" onclick="togglePart(${i},${e},'${p.id}')">
-        <span style="${en.parts.includes(p.id) ? "" : "color:var(--sec)"}">${esc(p.label)}</span>
-        <span class="check">${en.parts.includes(p.id) ? "✓" : ""}</span></div>`).join("")}
-    </div>`;
+    h += `<div class="fgroup"><div class="frow"><span class="assignee">${esc(entryTitle(en))} ${esc(en.name)} <span class="small">${rankOf(en.name)<0?"":"#"+(PDF_RANK[en.name]||rankOf(en.name)===999?"—":PDF_RANK[en.name])}</span></span>
+      <span style="display:flex;gap:2px"><button class="mbtn" style="min-width:32px" onclick="moveEntry(${i},${e},-1)" ${e===0?"disabled":""}>↑</button><button class="mbtn" style="min-width:32px" onclick="moveEntry(${i},${e},1)" ${e===d.entries.length-1?"disabled":""}>↓</button><button class="mbtn" style="min-width:32px" onclick="copyEntry(${i},${e})">✉︎</button><button class="mbtn danger" style="min-width:32px" onclick="removeEntry(${i},${e})">✕</button></span></div>
+      ${parts.map(p => `<div class="partline" onclick="togglePart(${i},${e},'${p.id}')"><span style="${en.parts.includes(p.id)?"":"color:var(--sec)"}">${esc(p.label)}</span><span class="check">${en.parts.includes(p.id)?"✓":""}</span></div>`).join("")}</div>`;
   }
   const unassigned = parts.filter(p => !assignedIds.has(p.id));
-  if (d.entries.length && unassigned.length)
-    h += `<div class="offline-note">Unassigned: ${unassigned.map(p => esc(p.label)).join(", ")}</div>`;
+  if (d.entries.length && unassigned.length) h += `<div class="offline-note">Unassigned: ${unassigned.map(p => esc(p.label)).join(", ")}</div>`;
   showModal(h);
 }
 function delDist(i) { if (confirm("Delete this distribution?")) { distributions.splice(i,1); saveDists(); closeModal(); render(); } }
 function removeEntry(i,e) { distributions[i].entries.splice(e,1); saveDists(); openDist(i); }
-function togglePart(i,e,pid) {
-  const en = distributions[i].entries[e];
-  const k = en.parts.indexOf(pid);
-  if (k >= 0) en.parts.splice(k,1); else en.parts.push(pid);
-  saveDists(); openDist(i);
-}
+function moveEntry(i,e,dir) { const arr = distributions[i].entries; const j = e+dir; if (j<0||j>=arr.length) return; const t = arr[e]; arr[e] = arr[j]; arr[j] = t; saveDists(); openDist(i); }
+function togglePart(i,e,pid) { const en = distributions[i].entries[e]; const k = en.parts.indexOf(pid); if (k>=0) en.parts.splice(k,1); else en.parts.push(pid); saveDists(); openDist(i); }
+let _pool = [];
 function openClergyPicker(i) {
-  const d = distributions[i];
-  const have = new Set(d.entries.map(e => e.name));
-  _pickerPool = distClergyPool().filter(c => !have.has(c.name));
-  let h = `<div class="modal-hdr"><button class="mbtn" onclick="openDist(${i})">Back</button><h2>Add clergy</h2><span style="width:56px"></span></div>
-    <input class="search" id="csearch" placeholder="Search all regions…" oninput="filterClergy()">
-    <div style="margin-bottom:10px"><button class="chip" onclick="addManualClergy(${i})">＋ Other clergy (type a name)</button></div>
+  const d = distributions[i]; const have = new Set(d.entries.map(e => e.name));
+  _pool = distClergyPool().filter(c => !have.has(c.name));
+  const regions = [["WestSUS","All WestSUS"],["TX","WestSUS TX"],["AZ","WestSUS AZ"],["OK","WestSUS OK"],["NM","WestSUS NM"],["Florida","All Florida"],["Central","All Central"]];
+  let h = `<div class="modal-hdr"><button class="mbtn" onclick="openDist(${i})">Back</button><h2>Add clergy</h2><span style="width:52px"></span></div>
+    <div class="small" style="padding:0 4px 8px">Quick-add a whole region (in seniority order):</div>
+    <div class="chips">${regions.map(([k,l]) => `<span class="chip" onclick="addRegion(${i},'${k}')">＋ ${l}</span>`).join("")}<span class="chip" onclick="addManualClergy(${i})">＋ Manual name</span></div>
+    <input class="search" id="csearch" placeholder="Search all diocese clergy…" oninput="filterClergy()">
     <div class="card" id="clist">`;
-  _pickerPool.forEach((c, idx) => {
-    h += `<div class="row cpick" data-n="${esc(c.name.toLowerCase())}" onclick="addClergyIdx(${i},${idx})">
-      <div class="pname">${esc(c.title)} ${esc(c.name)} <span class="small">${c.group}${rankOf(c.name) >= 0 && PDF_RANK[c.name] ? " · #" + PDF_RANK[c.name] : ""}</span></div>
-      <div class="psub">${esc(c.church)}</div></div>`;
-  });
+  _pool.forEach((c,idx) => { h += `<div class="row cpick" data-n="${esc(c.name.toLowerCase())}" onclick="addClergyIdx(${i},${idx})"><div class="pname">${esc(c.title)} ${esc(c.name)} <span class="small">${c.group}${rankOf(c.name)>=0&&PDF_RANK[c.name]?" · #"+PDF_RANK[c.name]:""}</span></div><div class="psub">${esc(c.church)}</div></div>`; });
   showModal(h + "</div>");
 }
-function filterClergy() {
-  const q = $("#csearch").value.toLowerCase();
-  document.querySelectorAll(".cpick").forEach(el => el.style.display = el.dataset.n.includes(q) ? "" : "none");
+function filterClergy() { const q = $("#csearch").value.toLowerCase(); document.querySelectorAll(".cpick").forEach(el => el.style.display = el.dataset.n.includes(q) ? "" : "none"); }
+function addClergyIdx(i, idx) { const c = _pool[idx]; if (!c) return; distributions[i].entries.push({name:c.name, title:c.title, parts:[]}); resortEntries(i); saveDists(); openDist(i); }
+function addRegion(i, region) {
+  const d = distributions[i]; const have = new Set(d.entries.map(e => e.name));
+  let pool = distClergyPool().filter(c => !have.has(c.name));
+  if (region === "WestSUS") pool = pool.filter(c => c.group === "WestSUS");
+  else if (["TX","AZ","OK","NM"].includes(region)) pool = pool.filter(c => c.group === "WestSUS" && c.state === region);
+  else pool = pool.filter(c => c.group === region);
+  if (!pool.length) { alert("No more clergy to add from that region."); return; }
+  pool.forEach(c => d.entries.push({name:c.name, title:c.title, parts:[]}));
+  resortEntries(i); saveDists(); openDist(i);
 }
-function addClergyIdx(i, idx) {
-  const c = _pickerPool[idx];
-  if (!c) return;
-  distributions[i].entries.push({name:c.name, title:c.title, parts:[]});
-  distributions[i].entries.sort((a,b) => rankOf(a.name) - rankOf(b.name));
-  saveDists(); openDist(i);
-}
+function resortEntries(i) { distributions[i].entries.sort((a,b) => rankOf(a.name) - rankOf(b.name)); }
 function addManualClergy(i) {
-  const name = prompt("Name (e.g. John Samaan):");
-  if (!name || !name.trim()) return;
-  const title = prompt("Title (Fr., Bishop, Metropolitan, etc.):", "Fr.") || "Fr.";
-  distributions[i].entries.push({name:name.trim(), title:title.trim(), parts:[]});
-  distributions[i].entries.sort((a,b) => rankOf(a.name) - rankOf(b.name));
-  saveDists(); openDist(i);
+  const name = prompt("Name (e.g. John Samaan):"); if (!name || !name.trim()) return;
+  const title = prompt("Title (Fr., Hegumen, Bishop, Metropolitan, Archdeacon, Deacon):", "Fr.") || "Fr.";
+  distributions[i].entries.push({name:name.trim(), title:title.trim(), parts:[]}); resortEntries(i); saveDists(); openDist(i);
 }
 function autoAssign(i) {
-  const d = distributions[i];
-  const parts = buildParts(d.comm, d.water, d.date);
+  const d = distributions[i]; const parts = buildParts(d.comm, d.water, d.date);
   const assigned = new Set(d.entries.flatMap(e => e.parts));
   const unassigned = parts.filter(p => !assigned.has(p.id));
-  const empty = d.entries.filter(e => !e.parts.length);
-  const pool = empty.length ? empty : d.entries;
+  const empty = d.entries.filter(e => !e.parts.length); const pool = empty.length ? empty : d.entries;
   if (!pool.length) { alert("Add clergy first."); return; }
-  unassigned.forEach((p, k) => pool[k % pool.length].parts.push(p.id));
+  unassigned.forEach((p,k) => pool[k % pool.length].parts.push(p.id));
   const order = Object.fromEntries(parts.map((p,k) => [p.id,k]));
-  d.entries.forEach(e => e.parts.sort((a,b) => (order[a] ?? 99) - (order[b] ?? 99)));
+  d.entries.forEach(e => e.parts.sort((a,b) => (order[a]??99) - (order[b]??99)));
   saveDists(); openDist(i);
 }
-function partLabelById(d, pid) {
-  const p = buildParts(d.comm, d.water, d.date).find(x => x.id === pid);
-  return p ? p.label : pid;
-}
-function greeting(en) {
-  if (en.title && en.title !== "Fr.") return en.title + " " + en.name;
-  return "Abouna " + en.name.split(" ")[0];
-}
-function copyEntry(i,e) {
-  const d = distributions[i], en = d.entries[e];
-  const txt = `Beloved ${greeting(en)}, for the Liturgy, the prayer distribution for kodsak is as follows:\n` +
-    en.parts.map(p => "• " + partLabelById(d, p)).join("\n") + "\nPray for me.";
-  navigator.clipboard.writeText(txt).then(() => alert("Copied message for " + entryTitle(en) + " " + en.name));
-}
+function partLabelById(d, pid) { const p = buildParts(d.comm, d.water, d.date).find(x => x.id === pid); return p ? p.label : pid; }
+function greeting(en) { if (en.title && en.title !== "Fr.") return en.title + " " + en.name; return "Abouna " + en.name.split(" ")[0]; }
+function copyEntry(i,e) { const d = distributions[i], en = d.entries[e]; const txt = `Beloved ${greeting(en)}, for the Liturgy, the prayer distribution for kodsak is as follows:\n` + en.parts.map(p => "• " + partLabelById(d,p)).join("\n") + "\nPray for me."; navigator.clipboard.writeText(txt).then(() => alert("Copied message for " + entryTitle(en) + " " + en.name)); }
 function copyDist(i) {
-  const d = distributions[i];
-  let lines = ["Divine Liturgy — Prayer Distribution",
-    new Date(d.date + "T12:00:00").toLocaleDateString("en-US", {weekday:"long", month:"long", day:"numeric", year:"numeric"})];
-  if (d.region) lines.push("Region: " + d.region);
-  lines.push("");
-  for (const en of d.entries) {
-    if (!en.parts.length) continue;
-    lines.push(entryTitle(en) + " " + en.name);
-    en.parts.forEach(p => lines.push("  • " + partLabelById(d, p)));
-    lines.push("");
-  }
+  const d = distributions[i]; let lines = ["Divine Liturgy — Prayer Distribution", new Date(d.date+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})];
+  if (d.region) lines.push("Region: " + d.region); lines.push("");
+  for (const en of d.entries) { if (!en.parts.length) continue; lines.push(entryTitle(en) + " " + en.name); en.parts.forEach(p => lines.push("  • " + partLabelById(d,p))); lines.push(""); }
   if (d.notes) lines.push("Notes: " + d.notes);
   navigator.clipboard.writeText(lines.join("\n").trim()).then(() => alert("Full distribution copied"));
 }
 
-/* ═══════════ Banner ═══════════ */
+/* ═══ Feasts tab ═══ */
+function seedFeasts() { feasts = DEFAULT_FEAST_VISITS.map((f,i) => ({id:"seed"+i, year:f.year, feast:f.feast, location:f.location, notes:f.notes||"", isMonkPriest:!!f.isMonkPriest})); localStorage.setItem("westsus_feasts_v1", JSON.stringify(feasts)); }
+function feastName(key) { const f = MAJOR_FEASTS.find(x => x.key === key); return f ? f.name : key; }
+function feastIcon(key) { const f = MAJOR_FEASTS.find(x => x.key === key); return f ? f.icon : "✨"; }
+function feastOrder(key) { return MAJOR_FEASTS.findIndex(x => x.key === key); }
+function renderFeasts() {
+  if (!feasts) { seedFeasts(); }
+  let h = `<div class="chips"><span class="chip ${feastMode==="year"?"on":""}" onclick="feastMode='year';render()">By year</span><span class="chip ${feastMode==="feast"?"on":""}" onclick="feastMode='feast';render()">By feast</span></div>`;
+  if (feastMode === "year") {
+    const years = [...new Set(feasts.map(f => f.year))].sort((a,b) => b - a);
+    for (const y of years) {
+      const list = feasts.filter(f => f.year === y).sort((a,b) => feastOrder(a.feast) - feastOrder(b.feast));
+      const monk = list.some(f => f.isMonkPriest);
+      h += `<div class="month-hdr">${y} ${monk?'<span class="monk">Monk-priest</span>':""}</div><div class="card">`;
+      for (const f of list) h += feastRow(f, true);
+      h += "</div>";
+    }
+  } else {
+    for (const mf of MAJOR_FEASTS) {
+      const list = feasts.filter(f => f.feast === mf.key).sort((a,b) => a.year - b.year);
+      if (!list.length) continue;
+      h += `<div class="month-hdr">${mf.icon} ${mf.name}</div><div class="card">`;
+      for (const f of list) h += feastRow(f, false);
+      h += "</div>";
+    }
+  }
+  return h;
+}
+function feastRow(f, showFeast) {
+  return `<div class="row" onclick="openFeastForm('${f.id}')"><div style="display:flex;gap:10px;align-items:flex-start">
+    <span style="font-size:18px">${feastIcon(f.feast)}</span>
+    <div style="flex:1"><div class="pname" style="font-weight:500">${showFeast ? esc(feastName(f.feast)) : f.year}</div>
+    <div class="psub">${esc(f.location)}</div>${f.notes?`<div class="psub" style="font-style:italic">${esc(f.notes)}</div>`:""}</div></div></div>`;
+}
+function openFeastForm(id) {
+  const f = id ? feasts.find(x => x.id === id) : null;
+  const yr = f ? f.year : new Date().getFullYear();
+  showModal(`<div class="modal-hdr"><button class="mbtn" onclick="closeModal();render()">Cancel</button><h2>${f?"Edit":"Add"} feast visit</h2><button class="mbtn bold" onclick="saveFeast('${id||""}')">Save</button></div>
+    <div class="fgroup">
+      <div class="frow"><label>Feast</label><select id="ff_feast">${MAJOR_FEASTS.map(mf=>`<option value="${mf.key}" ${f&&f.feast===mf.key?"selected":""}>${mf.icon} ${mf.name}</option>`).join("")}</select></div>
+      <div class="frow"><label>Year</label><input type="number" id="ff_year" min="2015" max="2035" value="${yr}"></div></div>
+    <div class="fgroup">
+      <div class="frow"><label>Location</label><input id="ff_loc" placeholder="Church and city" value="${f?esc(f.location):""}"></div>
+      <div class="frow"><label>Notes</label><input id="ff_notes" placeholder="optional" value="${f?esc(f.notes):""}"></div></div>
+    <div class="fgroup"><div class="frow"><label>As monk-priest (pre-episcopal)</label><input type="checkbox" id="ff_monk" style="flex:0;width:22px;height:22px" ${f&&f.isMonkPriest?"checked":""}></div></div>
+    ${f?`<div class="fgroup"><div class="frow" style="justify-content:center"><button class="mbtn danger" onclick="delFeast('${id}')">Delete this record</button></div></div>`:""}`);
+}
+function saveFeast(id) {
+  const loc = $("#ff_loc").value.trim(); if (!loc) { alert("Location is required."); return; }
+  const rec = {year:+$("#ff_year").value, feast:$("#ff_feast").value, location:loc, notes:$("#ff_notes").value.trim(), isMonkPriest:$("#ff_monk").checked};
+  if (id) { const i = feasts.findIndex(x => x.id === id); if (i >= 0) feasts[i] = {...feasts[i], ...rec}; }
+  else { rec.id = "f" + Date.now(); feasts.unshift(rec); }
+  localStorage.setItem("westsus_feasts_v1", JSON.stringify(feasts)); closeModal(); render();
+}
+function delFeast(id) { if (!confirm("Delete this feast record?")) return; feasts = feasts.filter(x => x.id !== id); localStorage.setItem("westsus_feasts_v1", JSON.stringify(feasts)); closeModal(); render(); }
+
+/* ═══ Search tab ═══ */
+function renderSearch() {
+  return `<input class="search" id="gsearch" placeholder="Priests, churches, liturgy…" value="${esc(searchQ)}" oninput="searchQ=this.value;updateList('gresults',searchResultsHTML())"><div id="gresults">${searchResultsHTML()}</div>`;
+}
+function searchResultsHTML() {
+  const q = searchQ.trim().toLowerCase();
+  if (!q) return '<div class="center">Search priests, churches, and liturgy distributions.</div>';
+  const pr = priests.filter(p => (fullName(p) + " " + p.church).toLowerCase().includes(q));
+  const ch = allLocations().filter(l => (l.name + " " + l.city).toLowerCase().includes(q));
+  const li = distributions.map((d,i) => ({d,i})).filter(({d}) => ((d.region||"") + " " + new Date(d.date+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})).toLowerCase().includes(q));
+  let h = "";
+  if (pr.length) { h += `<div class="month-hdr">Priests (${pr.length})</div><div class="card">`; pr.sort((a,b)=>priestRank(a)-priestRank(b)).forEach(p => h += `<div class="row" onclick="tab='priests';render();setTimeout(()=>openPriest('${esc(fullName(p)).replace(/'/g,"\\'")}'),50)"><div class="pname">Fr. ${esc(fullName(p))}</div><div class="psub">${esc(p.church)}</div></div>`); h += "</div>"; }
+  if (ch.length) { h += `<div class="month-hdr">Churches (${ch.length})</div><div class="card">`; ch.forEach(l => h += `<div class="row"><div class="pname" style="font-weight:500">${esc(l.name)}</div><div class="psub">${esc(l.city)}, ${esc(l.state)} · ${l.isCommunity?"Community":"Church"}</div></div>`); h += "</div>"; }
+  if (li.length) { h += `<div class="month-hdr">Liturgy distributions (${li.length})</div><div class="card">`; li.forEach(({d,i}) => h += `<div class="row" onclick="tab='liturgy';render();setTimeout(()=>openDist(${i}),50)"><div class="pname">${new Date(d.date+"T12:00:00").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</div><div class="psub">${esc(d.region||"")}</div></div>`); h += "</div>"; }
+  if (!pr.length && !ch.length && !li.length) return `<div class="center">No results for “${esc(searchQ)}”</div>`;
+  return h;
+}
+
+/* ═══ Banner ═══ */
 function renderBanner() {
   const b = $("#banner");
   if (!syncMsg) { b.innerHTML = ""; return; }
   const icon = {syncing:"⏳", ok:"✅", fail:"⚠️"}[syncMsg.kind];
-  b.innerHTML = `<div class="banner">${icon} ${esc(syncMsg.text)}
-    ${syncMsg.kind === "fail" && pendingRetry ? '<button onclick="syncMsg={kind:\'syncing\',text:\'Retrying…\'};renderBanner();pendingRetry()">Retry</button>' : ""}
-    ${syncMsg.kind === "fail" ? '<button style="background:var(--sep);color:var(--text)" onclick="syncMsg=null;renderBanner()">✕</button>' : ""}
-  </div>`;
+  b.innerHTML = `<div class="banner">${icon} ${esc(syncMsg.text)}${syncMsg.kind==="fail"&&pendingRetry?' <button onclick="syncMsg={kind:\'syncing\',text:\'Retrying…\'};renderBanner();pendingRetry()">Retry</button>':""}${syncMsg.kind==="fail"?' <button style="background:var(--sep);color:var(--text)" onclick="syncMsg=null;renderBanner()">✕</button>':""}</div>`;
 }
 
-/* ═══════════ Init ═══════════ */
+/* ═══ Init ═══ */
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => { tab = t.dataset.tab; render(); }));
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !loading) fetchSchedule(); });
 window.addEventListener("focus", () => { if (!loading) fetchSchedule(); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (!feasts) seedFeasts();
 render();
 fetchSchedule();
 fetchPriests();

@@ -456,19 +456,36 @@ function churchOptions(sel) {
   const custom = customLocations.length ? `<optgroup label="Added">${customLocations.map(l=>{const s=l.name+" · "+l.city; return `<option value="${esc(s)}" ${l.name+" · "+l.city===sel?"selected":""} data-area="OTHER">${esc(s)}</option>`;}).join("")}</optgroup>` : "";
   return head + LOCATIONS_BY_REGION.map(reg => `<optgroup label="${esc(reg.label)}">` + reg.locations.map(l => `<option value="${esc(l)}" ${l===sel?"selected":""} data-area="${reg.area}">${esc(l)}</option>`).join("") + "</optgroup>").join("") + custom;
 }
+function communityOptions(sel) {
+  const known = LOCATIONS_FULL.filter(l => l.isCommunity).map(l => l.name + " · " + l.city).sort();
+  const custom = customLocations.filter(l => l.isCommunity).map(l => l.name + " · " + l.city);
+  const all = known.concat(custom);
+  const head = (sel && !all.includes(sel)) ? `<option value="${esc(sel)}" selected>${esc(sel)} (current)</option>` : "";
+  const opts = (list, sel) => list.map(s => `<option value="${esc(s)}" ${s===sel?"selected":""}>${esc(s)}</option>`).join("");
+  const customGroup = custom.length ? `<optgroup label="Added">${opts(custom, sel)}</optgroup>` : "";
+  return `<option value="">— None —</option>` + head + opts(known, sel) + customGroup;
+}
 function visitForm(r) {
   const sun = r ? parseSheetDate(r.sunDate) : nextSunday();
-  const sat = r ? parseSheetDate(r.satDate) : null;
+  let sat = r ? parseSheetDate(r.satDate) : null;
+  const satIsAuto = !sat;
+  if (!sat && sun) sat = new Date(sun.getTime() - 24*60*60*1000);
   return `<div class="flabel">Sunday visit</div><div class="fgroup">
-      <div class="frow"><label>Date</label><input type="date" id="f_sun" value="${isoLocal(sun)}"></div>
+      <div class="frow"><label>Date</label><input type="date" id="f_sun" value="${isoLocal(sun)}" onchange="autoArea();syncSatDate()"></div>
       <div class="frow"><label>Church</label><select id="f_church" onchange="autoArea()"><option value="">Choose…</option>${churchOptions(r?r.churchVisit:"")}</select></div>
       <div class="frow"><label>Area</label><select id="f_area">${areaOptions(r?r.area:"DFW")}</select></div></div>
     <div class="flabel">Saturday community (optional)</div><div class="fgroup">
-      <div class="frow"><label>Date</label><input type="date" id="f_sat" value="${isoLocal(sat)}"></div>
-      <div class="frow"><label>Community</label><input id="f_comm" placeholder="Community name" value="${esc(r?r.communityVisit:"")}"></div></div>
+      <div class="frow"><label>Date</label><input type="date" id="f_sat" data-auto="${satIsAuto?"1":"0"}" oninput="this.dataset.auto='0'" value="${isoLocal(sat)}"></div>
+      <div class="frow"><label>Community</label><select id="f_comm">${communityOptions(r?r.communityVisit:"")}</select></div></div>
     <div class="flabel">Notes</div><div class="fgroup"><div class="frow"><textarea id="f_notes" rows="2" style="width:100%">${esc(r?r.notes:"")}</textarea></div></div>`;
 }
 function autoArea() { const opt = $("#f_church").selectedOptions[0]; if (opt && opt.dataset.area) $("#f_area").value = opt.dataset.area; }
+function syncSatDate() {
+  const satEl = $("#f_sat"); if (satEl.dataset.auto !== "1") return;
+  const sunVal = $("#f_sun").value; if (!sunVal) return;
+  const sun = new Date(sunVal + "T12:00:00");
+  satEl.value = isoLocal(new Date(sun.getTime() - 24*60*60*1000));
+}
 function readForm() { const f = v => v ? fmtSheetDate(new Date(v + "T12:00:00")) : ""; return {sunDate:f($("#f_sun").value), satDate:f($("#f_sat").value), church:$("#f_church").value, area:$("#f_area").value, community:$("#f_comm").value, notes:$("#f_notes").value}; }
 function openAdd() { showModal(`<div class="modal-hdr"><button class="mbtn" onclick="closeModal()">Cancel</button><h2>Add planned visit</h2><button class="mbtn bold" onclick="saveAdd()">Add</button></div>${visitForm(null)}`); }
 function saveAdd() {

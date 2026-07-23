@@ -12,4 +12,4 @@ const FIREBASE_CONFIG = {
 };
 
 // Project settings → Cloud Messaging → Web configuration → Web Push certificates → Generate key pair
-const FIREBASE_VAPID_KEY = "REPLACE_ME";
+const FIREBASE_VAPID_KEY = "BMSQfdfQVueUUKb8SPADjTGWIze7-sAR4VLj5Pi7jMlp6PU6CUl9dMNPUIz4rUaCWpWaWzVScNa5F3nNlxX8e0s";

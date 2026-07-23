@@ -1,16 +1,20 @@
 // WestSUS service worker — caches the app shell so it opens offline.
 // Schedule data itself is cached in localStorage by the app.
-const CACHE = "westsus-v3";
-const SHELL = ["./", "./index.html", "./data.js", "./firebase-config.js", "./manifest.json",
+const CACHE = "westsus-v4";
+const SHELL = ["./", "./index.html", "./data.js", "./firebase-config.js?v=2", "./manifest.json",
   "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 // ─── Firebase Cloud Messaging — background push (anniversary notifications) ──
 // Loaded here (not a separate firebase-messaging-sw.js) so there's only one
 // service worker controlling this scope. Values come from firebase-config.js,
 // which must be filled in with a real Firebase project before this does anything.
+// The ?v= query bumps whenever firebase-config.js's content changes — without
+// it, GitHub Pages' and the browser's own HTTP cache can keep serving a stale
+// copy even after this service worker reinstalls (bit us the first time: the
+// VAPID key looked "not updated" when it was actually just a caching issue).
 importScripts("https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js");
 importScripts("https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging-compat.js");
-importScripts("./firebase-config.js");
+importScripts("./firebase-config.js?v=2");
 try {
   firebase.initializeApp(FIREBASE_CONFIG);
   const messaging = firebase.messaging();

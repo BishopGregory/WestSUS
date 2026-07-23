@@ -100,6 +100,9 @@ a.tel { color:var(--accent); text-decoration:none; }
 <div id="modal"></div>
 
 <script src="data.js"></script>
+<script src="firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging-compat.js"></script>
 <script>
 const safeParse = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { localStorage.removeItem(k); return d; } };
 
@@ -228,6 +231,9 @@ function render() {
   else if (tab === "liturgy") hb.innerHTML = '<button class="hbtn" onclick="openNewDist()">＋</button>';
   else if (tab === "feasts") hb.innerHTML = '<button class="hbtn" onclick="openFeastForm(null)">＋</button>';
   else if (tab === "locations") hb.innerHTML = '<button class="hbtn" onclick="openLocationForm()">＋</button>';
+  else if (tab === "priests") hb.innerHTML = localStorage.getItem("fcm_registered")
+    ? '<button class="hbtn" title="Anniversary notifications on" disabled>🔔</button>'
+    : '<button class="hbtn" title="Enable anniversary notifications" onclick="enableNotifications()">🔔</button>';
   else hb.innerHTML = "";
   const m = $("#main");
   if (tab === "schedule") m.innerHTML = renderSchedule();
@@ -295,6 +301,25 @@ function yearsSince(dstr) { const d = pdate(dstr); if (!d) return 0; const n = n
 function nextAnniv(dstr) { const d = pdate(dstr); if (!d) return null; const t = today0(); let nx = new Date(t.getFullYear(), d.getMonth(), d.getDate()); if (nx < t) nx.setFullYear(t.getFullYear()+1); return {days: Math.round((nx-t)/86400000), short: nx.toLocaleDateString("en-US",{month:"short",day:"numeric"})}; }
 function annivBadge(dstr) { const a = nextAnniv(dstr); if (!a) return null; return a.days === 0 ? "🎉 today!" : a.days + "d"; }
 function fullName(p) { return (p.first + " " + p.last).trim(); }
+async function enableNotifications() {
+  try {
+    if (!("Notification" in window) || !("serviceWorker" in navigator)) { alert("Push notifications aren't supported in this browser."); return; }
+    if (typeof firebase === "undefined" || !FIREBASE_CONFIG || FIREBASE_CONFIG.apiKey === "REPLACE_ME") { alert("Notifications aren't set up yet."); return; }
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") { alert("Notification permission was not granted."); return; }
+    const reg = await navigator.serviceWorker.ready;
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    const messaging = firebase.messaging();
+    const token = await messaging.getToken({vapidKey: FIREBASE_VAPID_KEY, serviceWorkerRegistration: reg});
+    if (!token) { alert("Couldn't get a notification token."); return; }
+    await fetch(WEBAPP_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({action:"registerDevice", token})});
+    localStorage.setItem("fcm_registered", "1");
+    render();
+    alert("Anniversary notifications enabled — you'll get a push on the day of a priest's ordination or hegumen anniversary.");
+  } catch (e) {
+    alert("Couldn't enable notifications: " + e.message);
+  }
+}
 function renderPriests() {
   if (!priests.length) return priestsFetched
     ? '<div class="center">No priests loaded yet.<br><br>Set up the “Priests” tab in Google Sheets (see APPS_SCRIPT_priests.gs.txt), then reopen.</div>'

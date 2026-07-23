@@ -1,8 +1,30 @@
 // WestSUS service worker — caches the app shell so it opens offline.
 // Schedule data itself is cached in localStorage by the app.
-const CACHE = "westsus-v2";
-const SHELL = ["./", "./index.html", "./data.js", "./manifest.json",
+const CACHE = "westsus-v3";
+const SHELL = ["./", "./index.html", "./data.js", "./firebase-config.js", "./manifest.json",
   "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+
+// ─── Firebase Cloud Messaging — background push (anniversary notifications) ──
+// Loaded here (not a separate firebase-messaging-sw.js) so there's only one
+// service worker controlling this scope. Values come from firebase-config.js,
+// which must be filled in with a real Firebase project before this does anything.
+importScripts("https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js");
+importScripts("https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging-compat.js");
+importScripts("./firebase-config.js");
+try {
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const messaging = firebase.messaging();
+  messaging.onBackgroundMessage((payload) => {
+    const n = payload.notification || {};
+    self.registration.showNotification(n.title || "WestSUS", {
+      body: n.body || "",
+      icon: "./icon-192.png",
+      badge: "./icon-192.png",
+    });
+  });
+} catch (e) {
+  // FIREBASE_CONFIG still has placeholder values — ignore until configured.
+}
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

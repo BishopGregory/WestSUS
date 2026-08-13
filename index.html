@@ -578,6 +578,14 @@ function distClergyPool() {
   return [...senior, ...west, ...fl, ...cn].sort((a,b) => rankOf(a.name) - rankOf(b.name));
 }
 function entryTitle(en) { return en.title || "Fr."; }
+// Maps a priest's "Church, City" string (as stored in the Priests tab) to the
+// same DFW/HOU/SA/AZ/OK/NM area taxonomy the Schedule tab already uses.
+function churchArea(churchStr) {
+  if (!churchStr) return null;
+  const key = churchStr.replace(/,\s*/, " · ");
+  for (const reg of LOCATIONS_BY_REGION) if (reg.locations.includes(key)) return reg.area;
+  return null;
+}
 function openDist(i) {
   const d = distributions[i]; const parts = buildParts(d.comm, d.water, d.date);
   const assignedIds = new Set(d.entries.flatMap(e => e.parts));
@@ -586,9 +594,11 @@ function openDist(i) {
   if (!d.entries.length) h += '<div class="center small">Add the clergy who are present (＋ Clergy), then auto-assign.</div>';
   for (let e = 0; e < d.entries.length; e++) {
     const en = d.entries[e];
+    const assignedParts = parts.filter(p => en.parts.includes(p.id));
     h += `<div class="fgroup"><div class="frow"><span class="assignee">${esc(entryTitle(en))} ${esc(en.name)} <span class="small">${rankOf(en.name)<0?"":"#"+(PDF_RANK[en.name]||rankOf(en.name)===999?"—":PDF_RANK[en.name])}</span></span>
       <span style="display:flex;gap:2px"><button class="mbtn" style="min-width:32px" onclick="moveEntry(${i},${e},-1)" ${e===0?"disabled":""}>↑</button><button class="mbtn" style="min-width:32px" onclick="moveEntry(${i},${e},1)" ${e===d.entries.length-1?"disabled":""}>↓</button><button class="mbtn" style="min-width:32px" onclick="copyEntry(${i},${e})">✉︎</button><button class="mbtn danger" style="min-width:32px" onclick="removeEntry(${i},${e})">✕</button></span></div>
-      ${parts.map(p => `<div class="partline" onclick="togglePart(${i},${e},'${p.id}')"><span style="${en.parts.includes(p.id)?"":"color:var(--sec)"}">${esc(p.label)}</span><span class="check">${en.parts.includes(p.id)?"✓":""}</span></div>`).join("")}</div>`;
+      ${assignedParts.map(p => `<div class="partline"><span>${esc(p.label)}</span><span class="check" style="cursor:pointer" onclick="unassignPart(${i},${e},'${p.id}')">✕</span></div>`).join("")}
+      <div class="frow" style="justify-content:center"><span class="chip" onclick="openPartPicker(${i},${e})">＋ Assign ${assignedParts.length?"another ":""}part</span></div></div>`;
   }
   const unassigned = parts.filter(p => !assignedIds.has(p.id));
   if (d.entries.length && unassigned.length) h += `<div class="offline-note">Unassigned: ${unassigned.map(p => esc(p.label)).join(", ")}</div>`;
@@ -597,12 +607,23 @@ function openDist(i) {
 function delDist(i) { if (confirm("Delete this distribution?")) { distributions.splice(i,1); saveDists(); closeModal(); render(); } }
 function removeEntry(i,e) { distributions[i].entries.splice(e,1); saveDists(); openDist(i); }
 function moveEntry(i,e,dir) { const arr = distributions[i].entries; const j = e+dir; if (j<0||j>=arr.length) return; const t = arr[e]; arr[e] = arr[j]; arr[j] = t; saveDists(); openDist(i); }
-function togglePart(i,e,pid) { const en = distributions[i].entries[e]; const k = en.parts.indexOf(pid); if (k>=0) en.parts.splice(k,1); else en.parts.push(pid); saveDists(); openDist(i); }
+function openPartPicker(i, e) {
+  const d = distributions[i]; const parts = buildParts(d.comm, d.water, d.date);
+  const taken = new Set(d.entries.flatMap(x => x.parts));
+  const avail = parts.filter(p => !taken.has(p.id));
+  const en = d.entries[e];
+  let h = `<div class="modal-hdr"><button class="mbtn" onclick="openDist(${i})">Back</button><h2>Assign part</h2><span style="width:52px"></span></div>
+    <div class="small" style="padding:0 4px 8px">Assigning to ${esc(entryTitle(en))} ${esc(en.name)}</div>
+    <div class="card">${avail.length ? avail.map(p => `<div class="row" onclick="assignPart(${i},${e},'${p.id}')"><div class="pname">${esc(p.label)}</div></div>`).join("") : '<div class="row"><div class="pname small">All parts are already assigned</div></div>'}</div>`;
+  showModal(h);
+}
+function assignPart(i, e, pid) { const en = distributions[i].entries[e]; if (!en.parts.includes(pid)) en.parts.push(pid); saveDists(); openDist(i); }
+function unassignPart(i, e, pid) { const en = distributions[i].entries[e]; const k = en.parts.indexOf(pid); if (k >= 0) en.parts.splice(k,1); saveDists(); openDist(i); }
 let _pool = [];
 function openClergyPicker(i) {
   const d = distributions[i]; const have = new Set(d.entries.map(e => e.name));
   _pool = distClergyPool().filter(c => !have.has(c.name));
-  const regions = [["WestSUS","All WestSUS"],["TX","WestSUS TX"],["AZ","WestSUS AZ"],["OK","WestSUS OK"],["NM","WestSUS NM"],["Florida","All Florida"],["Central","All Central"]];
+  const regions = [["WestSUS","All WestSUS"],["DFW","WestSUS DFW"],["HOU","WestSUS HOU"],["SA","WestSUS SA"],["TX","WestSUS TX"],["AZ","WestSUS AZ"],["OK","WestSUS OK"],["NM","WestSUS NM"],["Florida","All Florida"],["Central","All Central"]];
   let h = `<div class="modal-hdr"><button class="mbtn" onclick="openDist(${i})">Back</button><h2>Add clergy</h2><span style="width:52px"></span></div>
     <div class="small" style="padding:0 4px 8px">Quick-add a whole region (in seniority order):</div>
     <div class="chips">${regions.map(([k,l]) => `<span class="chip" onclick="addRegion(${i},'${k}')">＋ ${l}</span>`).join("")}<span class="chip" onclick="addManualClergy(${i})">＋ Manual name</span></div>
@@ -618,6 +639,7 @@ function addRegion(i, region) {
   let pool = distClergyPool().filter(c => !have.has(c.name));
   if (region === "WestSUS") pool = pool.filter(c => c.group === "WestSUS");
   else if (["TX","AZ","OK","NM"].includes(region)) pool = pool.filter(c => c.group === "WestSUS" && c.state === region);
+  else if (["DFW","HOU","SA"].includes(region)) pool = pool.filter(c => c.group === "WestSUS" && churchArea(c.church) === region);
   else pool = pool.filter(c => c.group === region);
   if (!pool.length) { alert("No more clergy to add from that region."); return; }
   pool.forEach(c => d.entries.push({name:c.name, title:c.title, parts:[]}));

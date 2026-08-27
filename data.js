@@ -1,6 +1,6 @@
 // WestSUS data — ported from the iOS app (June 2026)
 
-const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzUcdmeLT06dQBN-w8n_k1xtaL0H4ONotqzUWI7PR14oB9hhw3aZklyye8V6qGBoDkVhw/exec";
+const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx4u6iisUim2yEugSxBjO-o5sOsyRoldtmpHvWE0w9_HdIlhex_rhkgsFb1Kg9d93g6/exec";
 
 // ─── WestSUS priests now live in the Google Sheet "Priests" tab (including
 // phone numbers) and are fetched at runtime — see fetchPriests() in index.html.

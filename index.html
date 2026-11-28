@@ -435,6 +435,57 @@ function renderLocations() {
     <input class="search" id="lsearch" placeholder="Search churches & communities…" value="${esc(locSearch)}" oninput="locSearch=this.value;updateList('llist',locListHTML())">
     <div id="llist">${locListHTML()}</div>`;
 }
+// When a location was last visited, from data the app already holds: a completed
+// visit in the current rotation, else the sheet's Previous Visit column (which
+// Apps Script computes from the Visit History tab), else a past Saturday
+// community visit. Returns null when nothing is recorded.
+function lastVisitOf(disp) {
+  const key = String(disp || "").trim().toLowerCase();
+  const t = today0();
+  let best = null, source = null;
+  const better = (d, s) => { if (d && d < t && (!best || d > best)) { best = d; source = s; } };
+
+  rows.forEach(r => {
+    if ((r.churchVisit || "").trim().toLowerCase() === key) better(parseSheetDate(r.sunDate), "rotation");
+    if ((r.communityVisit || "").trim().toLowerCase() === key) better(parseSheetDate(r.satDate), "rotation");
+  });
+  if (best) return { date: best, source: source };
+
+  // "Oct 4, 2026  (56d)" — the bracketed number is a gap, not days-ago, so drop it.
+  rows.forEach(r => {
+    if ((r.churchVisit || "").trim().toLowerCase() !== key) return;
+    better(parseSheetDate((r.previousVisit || "").split("(")[0].trim()), "previous");
+  });
+  return best ? { date: best, source: source } : null;
+}
+function nextVisitOf(disp) {
+  const key = String(disp || "").trim().toLowerCase();
+  const t = today0();
+  let soonest = null;
+  rows.forEach(r => {
+    if (rowKind(r) !== "visit") return;
+    if ((r.churchVisit || "").trim().toLowerCase() !== key) return;
+    const d = parseSheetDate(r.sunDate);
+    if (d && d >= t && (!soonest || d < soonest)) soonest = d;
+  });
+  return soonest;
+}
+let _locList = [];
+function openLocationDetail(idx) {
+  const l = _locList[idx]; if (!l) return;
+  const disp = l.name + " · " + l.city;
+  const lv = lastVisitOf(disp), nv = nextVisitOf(disp);
+  const ago = d => Math.round((today0() - d) / 86400000);
+  showModal(`<div class="modal-hdr"><button class="mbtn" onclick="closeModal()">Close</button><h2>${esc(l.name)}</h2><span style="width:52px"></span></div>
+    <div class="fgroup">
+      <div class="frow"><label>Where</label><span>${esc(l.city)}, ${esc(l.state)}</span></div>
+      <div class="frow"><label>Type</label><span>${l.isCommunity ? "Community" : "Church"}</span></div>
+      <div class="frow"><label>Last visited</label><span>${lv ? esc(fmtSheetDate(lv.date)) + " · " + ago(lv.date) + "d ago" : "No visit recorded"}</span></div>
+      <div class="frow"><label>Next scheduled</label><span>${nv ? esc(fmtSheetDate(nv)) : "Not scheduled"}</span></div>
+    </div>
+    ${lv && lv.source === "previous" ? '<div class="center small">From the sheet’s Previous Visit column — the visit before this rotation.</div>' : ""}
+    ${!lv && l.isCommunity ? '<div class="center small">Community visits are only recorded once a Saturday community is named on a row, so there may be older visits in the sheet’s Visit History tab.</div>' : ""}`);
+}
 function locListHTML() {
   const q = locSearch.trim().toLowerCase();
   const schedNames = new Set(rows.map(r => (r.churchVisit || "").trim().toLowerCase()));
@@ -445,16 +496,21 @@ function locListHTML() {
     if (q && !((l.name + " " + l.city).toLowerCase().includes(q))) return false;
     return true;
   }).sort((a,b) => a.state.localeCompare(b.state) || a.city.localeCompare(b.city));
-  if (!items.length) return '<div class="card"><div class="row small">No matches</div></div>';
+  if (!items.length) { _locList = []; return '<div class="card"><div class="row small">No matches</div></div>'; }
+  // Held by index so the row's onclick never has to quote a name containing
+  // "·", "&" or an apostrophe.
+  _locList = items;
   let h = '<div class="card">';
-  for (const l of items) {
+  for (let i = 0; i < items.length; i++) {
+    const l = items[i];
     const disp = l.name + " · " + l.city;
     const on = schedNames.has(disp.toLowerCase());
-    h += `<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-      <div><div class="pname" style="font-weight:500;${on?"color:var(--sec)":""}">${esc(l.name)}</div><div class="psub">${esc(l.city)}, ${esc(l.state)} · ${l.isCommunity?"Community":"Church"}</div></div>
+    const lv = lastVisitOf(disp);
+    h += `<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer" onclick="openLocationDetail(${i})">
+      <div><div class="pname" style="font-weight:500;${on?"color:var(--sec)":""}">${esc(l.name)}</div><div class="psub">${esc(l.city)}, ${esc(l.state)} · ${l.isCommunity?"Community":"Church"}${lv ? " · ↺ " + esc(fmtSheetDate(lv.date)) : ""}</div></div>
       <span class="dot" style="background:${on?"var(--sep)":"var(--red)"}" title="${on?"scheduled":"not yet scheduled"}"></span></div>`;
   }
-  return h + "</div>" + `<div class="center small">Red dot = not yet scheduled this rotation · ${items.length} shown</div>`;
+  return h + "</div>" + `<div class="center small">Red dot = not yet scheduled this rotation · ↺ = last visited · ${items.length} shown</div>`;
 }
 function openLocationForm() {
   showModal(`

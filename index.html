@@ -621,19 +621,39 @@ function churchArea(churchStr) {
   for (const reg of LOCATIONS_BY_REGION) if (reg.locations.includes(key)) return reg.area;
   return null;
 }
+// Which fathers are collapsed. Keyed by name (not index) so reordering with
+// ↑/↓ doesn't shuffle the open/closed state onto the wrong person. Purely
+// cosmetic, so it lives in memory rather than in the saved distribution.
+let _collapsed = new Set();
+function toggleEntryCollapse(i, e) {
+  const en = distributions[i].entries[e]; if (!en) return;
+  if (_collapsed.has(en.name)) _collapsed.delete(en.name); else _collapsed.add(en.name);
+  openDist(i);
+}
+function setAllCollapsed(i, on) {
+  distributions[i].entries.forEach(en => { if (on) _collapsed.add(en.name); else _collapsed.delete(en.name); });
+  openDist(i);
+}
 function openDist(i) {
   const d = distributions[i]; const parts = buildParts(d.comm, d.water, d.date);
   const assignedIds = new Set(d.entries.flatMap(e => e.parts));
+  const anyOpen = d.entries.some(en => !_collapsed.has(en.name));
   let h = `<div class="modal-hdr"><button class="mbtn" onclick="closeModal();render()">Done</button><h2>${new Date(d.date+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"})}${d.region?" · "+esc(d.region):""}</h2><button class="mbtn danger" onclick="delDist(${i})">Delete</button></div>
-    <div class="chips"><span class="chip" onclick="openClergyPicker(${i})">＋ Clergy</span><span class="chip" onclick="autoAssign(${i})">⚡ Auto-assign</span><span class="chip" onclick="copyDist(${i})">📋 Copy full text</span></div>`;
+    <div class="chips"><span class="chip" onclick="openClergyPicker(${i})">＋ Clergy</span><span class="chip" onclick="autoAssign(${i})">⚡ Auto-assign</span><span class="chip" onclick="copyDist(${i})">📋 Copy full text</span>${d.entries.length ? `<span class="chip" onclick="setAllCollapsed(${i},${anyOpen})">${anyOpen ? "▸ Collapse all" : "▾ Expand all"}</span>` : ""}</div>`;
   if (!d.entries.length) h += '<div class="center small">Add the clergy who are present (＋ Clergy), then auto-assign.</div>';
   for (let e = 0; e < d.entries.length; e++) {
     const en = d.entries[e];
     const assignedParts = parts.filter(p => en.parts.includes(p.id));
-    h += `<div class="fgroup"><div class="frow"><span class="assignee">${esc(entryTitle(en))} ${esc(en.name)} <span class="small">${rankOf(en.name)<0?"":"#"+(PDF_RANK[en.name]||rankOf(en.name)===999?"—":PDF_RANK[en.name])}</span></span>
-      <span style="display:flex;gap:2px"><button class="mbtn" style="min-width:32px" onclick="moveEntry(${i},${e},-1)" ${e===0?"disabled":""}>↑</button><button class="mbtn" style="min-width:32px" onclick="moveEntry(${i},${e},1)" ${e===d.entries.length-1?"disabled":""}>↓</button><button class="mbtn" style="min-width:32px" onclick="copyEntry(${i},${e})">✉︎</button><button class="mbtn danger" style="min-width:32px" onclick="removeEntry(${i},${e})">✕</button></span></div>
-      ${assignedParts.map(p => `<div class="partline"><span>${esc(p.label)}</span><span class="check" style="cursor:pointer" onclick="unassignPart(${i},${e},'${p.id}')">✕</span></div>`).join("")}
-      <div class="frow" style="justify-content:center"><span class="chip" onclick="openPartPicker(${i},${e})">＋ Assign ${assignedParts.length?"another ":""}part</span></div></div>`;
+    const shut = _collapsed.has(en.name);
+    const rank = rankOf(en.name)<0?"":"#"+(PDF_RANK[en.name]||rankOf(en.name)===999?"—":PDF_RANK[en.name]);
+    const summary = shut ? ` <span class="small">· ${assignedParts.length} part${assignedParts.length===1?"":"s"}</span>` : "";
+    h += `<div class="fgroup"><div class="frow"><span class="assignee" style="cursor:pointer" onclick="toggleEntryCollapse(${i},${e})"><span style="display:inline-block;width:14px;color:var(--sec)">${shut?"▸":"▾"}</span>${esc(entryTitle(en))} ${esc(en.name)} <span class="small">${rank}</span>${summary}</span>
+      <span style="display:flex;gap:2px"><button class="mbtn" style="min-width:32px" onclick="moveEntry(${i},${e},-1)" ${e===0?"disabled":""}>↑</button><button class="mbtn" style="min-width:32px" onclick="moveEntry(${i},${e},1)" ${e===d.entries.length-1?"disabled":""}>↓</button><button class="mbtn" style="min-width:32px" onclick="copyEntry(${i},${e})">✉︎</button><button class="mbtn danger" style="min-width:32px" onclick="removeEntry(${i},${e})">✕</button></span></div>`;
+    if (!shut) {
+      h += `${assignedParts.map(p => `<div class="partline"><span>${esc(p.label)}</span><span class="check" style="cursor:pointer" onclick="unassignPart(${i},${e},'${p.id}')">✕</span></div>`).join("")}
+      <div class="frow" style="justify-content:center"><span class="chip" onclick="openPartPicker(${i},${e})">＋ Assign ${assignedParts.length?"more ":""}parts</span></div>`;
+    }
+    h += `</div>`;
   }
   const unassigned = parts.filter(p => !assignedIds.has(p.id));
   if (d.entries.length && unassigned.length) h += `<div class="offline-note">Unassigned: ${unassigned.map(p => esc(p.label)).join(", ")}</div>`;
@@ -642,15 +662,35 @@ function openDist(i) {
 function delDist(i) { if (confirm("Delete this distribution?")) { distributions.splice(i,1); saveDists(); closeModal(); render(); } }
 function removeEntry(i,e) { distributions[i].entries.splice(e,1); saveDists(); openDist(i); }
 function moveEntry(i,e,dir) { const arr = distributions[i].entries; const j = e+dir; if (j<0||j>=arr.length) return; const t = arr[e]; arr[e] = arr[j]; arr[j] = t; saveDists(); openDist(i); }
+// Parts ticked in the picker but not yet committed.
+let _partSel = [];
 function openPartPicker(i, e) {
+  _partSel = [];
   const d = distributions[i]; const parts = buildParts(d.comm, d.water, d.date);
   const taken = new Set(d.entries.flatMap(x => x.parts));
   const avail = parts.filter(p => !taken.has(p.id));
   const en = d.entries[e];
-  let h = `<div class="modal-hdr"><button class="mbtn" onclick="openDist(${i})">Back</button><h2>Assign part</h2><span style="width:52px"></span></div>
-    <div class="small" style="padding:0 4px 8px">Assigning to ${esc(entryTitle(en))} ${esc(en.name)}</div>
-    <div class="card">${avail.length ? avail.map(p => `<div class="row" onclick="assignPart(${i},${e},'${p.id}')"><div class="pname">${esc(p.label)}</div></div>`).join("") : '<div class="row"><div class="pname small">All parts are already assigned</div></div>'}</div>`;
+  let h = `<div class="modal-hdr"><button class="mbtn" onclick="openDist(${i})">Cancel</button><h2>Assign parts</h2><button class="mbtn bold" id="pselbtn" onclick="commitParts(${i},${e})" disabled>Add</button></div>
+    <div class="small" style="padding:0 4px 8px">Assigning to ${esc(entryTitle(en))} ${esc(en.name)} — tap as many as you need, then Add.</div>
+    <div class="card">${avail.length ? avail.map(p => `<div class="row" onclick="togglePartSel('${p.id}')"><div class="frow" style="padding:0;border:none"><span>${esc(p.label)}</span><span class="check" id="psel-${p.id}"></span></div></div>`).join("") : '<div class="row"><div class="pname small">All parts are already assigned</div></div>'}</div>`;
   showModal(h);
+}
+// Updates just the tapped row and the Add button, so ticking several in a row
+// doesn't re-render the list and throw away your scroll position.
+function togglePartSel(pid) {
+  const k = _partSel.indexOf(pid);
+  if (k >= 0) _partSel.splice(k, 1); else _partSel.push(pid);
+  const mark = document.getElementById("psel-" + pid);
+  if (mark) mark.textContent = _partSel.indexOf(pid) >= 0 ? "✓" : "";
+  const btn = document.getElementById("pselbtn");
+  if (btn) { btn.textContent = _partSel.length ? "Add " + _partSel.length : "Add"; btn.disabled = !_partSel.length; }
+}
+function commitParts(i, e) {
+  const en = distributions[i].entries[e]; if (!en) return;
+  _partSel.forEach(pid => { if (!en.parts.includes(pid)) en.parts.push(pid); });
+  _partSel = [];
+  _collapsed.delete(en.name);   // make sure the newly added parts are visible
+  saveDists(); openDist(i);
 }
 function assignPart(i, e, pid) { const en = distributions[i].entries[e]; if (!en.parts.includes(pid)) en.parts.push(pid); saveDists(); openDist(i); }
 function unassignPart(i, e, pid) { const en = distributions[i].entries[e]; const k = en.parts.indexOf(pid); if (k >= 0) en.parts.splice(k,1); saveDists(); openDist(i); }

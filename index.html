@@ -192,6 +192,10 @@ let migrating = false, flushing = false;
 const flushedLog = [];   // ops confirmed during this page load (the sheet copy may predate them)
 let pQ = "", locSearch = "", searchQ = "", feastMode = "year";
 let locType = "all", locState = "All";
+// Every past visit from the sheet's Visit History tab, newest first: [{date:"yyyy-mm-dd", church, city, state}].
+// Cached for offline use. historyState: "loading" | "ok" | "old" (script has no getVisitHistory) | "error".
+let visitHistory = safeParse("visit_history_v1", null);
+let historyState = "loading";
 
 const $ = s => document.querySelector(s);
 const ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
@@ -270,6 +274,45 @@ async function fetchPriests() {
   priestsFetched = true;
   if (["priests","liturgy","search"].includes(tab)) render();
 }
+async function fetchHistory() {
+  try {
+    const j = await getJSON("getVisitHistory");
+    if (j && j.success && Array.isArray(j.visits)) {
+      visitHistory = j.visits; historyState = "ok";
+      localStorage.setItem("visit_history_v1", JSON.stringify(visitHistory));
+    } else historyState = "old";   // an older script answers with its "API is running" message
+  } catch (e) { historyState = "error"; }
+  if (tab === "locations") render();
+}
+// Same rule as the Apps Script's lookupLastVisit: normalized names contain one
+// another, and the cities contain one another.
+function normName(n) {
+  return String(n || "").replace(/AA Michael/gi, "Archangel Michael").replace(/AA Raphael/gi, "Archangel Raphael")
+    .replace(/St\. Joseph the Carp\./gi, "St. Joseph the Carpenter").toLowerCase()
+    .replace(/st\./g, "").replace(/sts\./g, "").replace(/[·•\-]/g, "").replace(/\s+/g, " ").trim();
+}
+function historyFor(l) {
+  if (!visitHistory) return null;
+  const name = normName(l.name), city = String(l.city || "").toLowerCase().trim();
+  if (!name) return [];
+  const t = today0();
+  return visitHistory.filter(v => {
+    const c = normName(v.church), vc = String(v.city || "").toLowerCase().trim();
+    if (!c) return false;
+    const d = pdate(v.date);
+    return d && d < t && (c.includes(name) || name.includes(c)) && (!city || vc.includes(city) || city.includes(vc));
+  });
+}
+// The most recent past visit from any source the app holds (Visit History, then the rotation rows).
+function latestVisit(l) {
+  const h = historyFor(l), lv = lastVisitOf(l.name + " · " + l.city);
+  const hd = h && h.length ? pdate(h[0].date) : null;
+  return hd && (!lv || hd >= lv.date) ? hd : (lv ? lv.date : null);
+}
+function monthsSince(d) {
+  const t = today0();
+  return (t.getFullYear() - d.getFullYear()) * 12 + (t.getMonth() - d.getMonth()) - (t.getDate() < d.getDate() ? 1 : 0);
+}
 async function postAction(body, sheetRow, opts) {
   opts = opts || {};
   syncMsg = {kind:"syncing", text:"Saving…"}; renderBanner();
@@ -286,7 +329,7 @@ async function postAction(body, sheetRow, opts) {
     setTimeout(opts.refetch || fetchSchedule, 2000);
     return true;
   } catch (e) {
-    syncMsg = {kind:"fail", text:"Not saved: " + (e.message || "network error")};
+    syncMsg = {kind:"fail", text:"Not saved: " + (e.message === "Unknown action" ? "update the Apps Script first" : (e.message || "network error"))};
     if (sheetRow) unsyncedRows.add(sheetRow);
     if (opts.onFail) opts.onFail();
     renderBanner(); render();
@@ -386,8 +429,8 @@ function render() {
   else if (tab === "feasts") hb.innerHTML = `<button class="hbtn" title="Add feast record" onclick="openFeastForm(null)">${ic("plus")}</button>`;
   else if (tab === "locations") hb.innerHTML = `<button class="hbtn" title="Add location" onclick="openLocationForm()">${ic("plus")}</button>`;
   else if (tab === "priests") hb.innerHTML = fcmOn()
-    ? `<button class="hbtn" title="${esc(fcmStatusText())}" onclick="enableNotifications()">${ic("bell")}</button>`
-    : `<button class="hbtn" title="Enable anniversary notifications" onclick="enableNotifications()">${ic("belloff")}</button>`;
+    ? `<button class="hbtn" title="Add priest" onclick="openAddPriest()">${ic("plus")}</button><button class="hbtn" title="${esc(fcmStatusText())}" onclick="enableNotifications()">${ic("bell")}</button>`
+    : `<button class="hbtn" title="Add priest" onclick="openAddPriest()">${ic("plus")}</button><button class="hbtn" title="Enable anniversary notifications" onclick="enableNotifications()">${ic("belloff")}</button>`;
   else hb.innerHTML = "";
   const m = $("#main");
   if (tab === "schedule") m.innerHTML = renderSchedule();
@@ -650,10 +693,49 @@ function savePriest(row) {
   postAction(body, null, {refetch: fetchPriests});
 }
 
+function openAddPriest() {
+  const areas = ["DFW","HOU","SA","AZ","OK","NM"];
+  showModal(`
+    <div class="modal-hdr"><button class="mbtn" onclick="closeModal()">Cancel</button><h2>Add priest</h2><button class="mbtn bold" onclick="saveNewPriest()">Add</button></div>
+    <div class="flabel">Name</div><div class="fgroup">
+      <div class="frow"><label>First</label><input id="np_first" placeholder="First name"></div>
+      <div class="frow"><label>Last</label><input id="np_last" placeholder="Last name"></div></div>
+    <div class="flabel">Assignment</div><div class="fgroup">
+      <div class="frow"><label>Church</label><input id="np_church" placeholder="e.g. St. Mark, Houston"></div>
+      <div class="frow"><label>State</label><select id="np_state">${PSTATES.map(s=>`<option>${s}</option>`).join("")}</select></div>
+      <div class="frow"><label>Area</label><select id="np_area"><option value="">—</option>${areas.map(a=>`<option>${a}</option>`).join("")}</select></div></div>
+    <div class="flabel">Contact</div><div class="fgroup"><div class="frow"><label>Phone</label><input id="np_phone" inputmode="tel"></div></div>
+    <div class="flabel">Priesthood (ordination) date</div><div class="fgroup"><div class="frow"><label>Date</label><input type="date" id="np_priest"></div></div>
+    <div class="flabel">Hegumen date (optional)</div><div class="fgroup"><div class="frow"><label>Date</label><input type="date" id="np_heg"></div></div>
+    <div class="center small">Seniority is set by ordination date: he is placed after every priest ordained on or before that date.</div>`);
+}
+// The same rule the Apps Script uses, so the list is in the right order before the sheet answers.
+function localRankFor(date) {
+  const ranked = priests.filter(p => typeof p.rank === "number");
+  const max = ranked.reduce((m, p) => Math.max(m, p.rank), 0);
+  if (!date) return max + 1;
+  const before = ranked.filter(p => p.priesthood && p.priesthood <= date).map(p => p.rank);
+  const prev = before.length ? Math.max(...before) : null;
+  const after = ranked.filter(p => p.priesthood && p.priesthood > date && (prev === null || p.rank > prev)).map(p => p.rank);
+  const next = after.length ? Math.min(...after) : null;
+  return next === null ? max + 1 : prev === null ? next - 1 : (prev + next) / 2;
+}
+function saveNewPriest() {
+  const first = $("#np_first").value.trim(), last = $("#np_last").value.trim(), church = $("#np_church").value.trim();
+  if (!first || !last || !church) { alert("First name, last name and church are required."); return; }
+  const name = first + " " + last;
+  if (priests.some(p => fullName(p).toLowerCase() === name.toLowerCase()) && !confirm("Fr. " + name + " is already in the list. Add him again?")) return;
+  const priest = {first, last, church, state:$("#np_state").value, area:$("#np_area").value, phone:$("#np_phone").value.trim(), priesthood:$("#np_priest").value, hegumen:$("#np_heg").value};
+  const local = normPriests([{...priest, priesthood:priest.priesthood || null, hegumen:priest.hegumen || null, rank:localRankFor(priest.priesthood)}])[0];
+  priests.push(local);
+  closeModal(); render();
+  postAction({action:"addPriest", priest}, null, {refetch: fetchPriests, onFail: () => { priests = priests.filter(p => p !== local); render(); }});
+}
+
 /* ═══ Locations tab ═══ */
 function allLocations() { return [...LOCATIONS_FULL, ...customLocations]; }
 function renderLocations() {
-  const typeChips = [["all","All"],["church","Churches"],["community","Communities"]].map(([k,l]) => `<span class="chip ${locType===k?"on":""}" onclick="locType='${k}';render()">${l}</span>`).join("");
+  const typeChips = [["all","All"],["church","Churches"],["community","Communities"],["overdue","Overdue"]].map(([k,l]) => `<span class="chip ${locType===k?"on":""}" onclick="locType='${k}';render()">${l}</span>`).join("");
   const stateChips = ["All","TX","AZ","OK","NM"].map(s => `<span class="chip ${locState===s?"on":""}" onclick="locState='${s}';render()">${s}</span>`).join("");
   return `<div class="chips">${typeChips}</div><div class="chips">${stateChips}</div>
     <input class="search" id="lsearch" placeholder="Search churches & communities…" value="${esc(locSearch)}" oninput="locSearch=this.value;updateList('llist',locListHTML())">
@@ -698,8 +780,20 @@ let _locList = [];
 function openLocationDetail(idx) {
   const l = _locList[idx]; if (!l) return;
   const disp = l.name + " · " + l.city;
-  const lv = lastVisitOf(disp), nv = nextVisitOf(disp);
+  const lv0 = lastVisitOf(disp), nv = nextVisitOf(disp);
+  const hist = historyFor(l);
+  const hd = hist && hist.length ? pdate(hist[0].date) : null;
+  const lv = hd && (!lv0 || hd >= lv0.date) ? {date:hd, source:"history"} : lv0;
   const ago = d => Math.round((today0() - d) / 86400000);
+  const when = d => d.toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric", year:"numeric"});
+  const agoText = d => { const m = monthsSince(d); return m >= 12 ? Math.floor(m / 12) + (m >= 24 ? " yrs" : " yr") + " ago" : m >= 1 ? m + " mo ago" : ago(d) + "d ago"; };
+  let histHTML;
+  if (hist && hist.length) histHTML = `<div class="fgroup">${hist.map(v => { const d = pdate(v.date); return `<div class="frow"><span>${esc(when(d))}</span><span class="small">${esc(agoText(d))}</span></div>`; }).join("")}</div>
+    <div class="center small">${hist.length} ${hist.length === 1 ? "visit" : "visits"} in the sheet’s Visit History${historyState === "ok" ? "" : " (saved copy)"}</div>`;
+  else if (hist) histHTML = `<div class="fgroup"><div class="frow small">No visits in the Visit History tab</div></div>`;
+  else if (historyState === "old") histHTML = `<div class="fgroup"><div class="frow small">Update the Apps Script to see history</div></div>`;
+  else if (historyState === "loading") histHTML = `<div class="fgroup"><div class="frow small"><span class="spin"></span> Loading history…</div></div>`;
+  else histHTML = `<div class="fgroup"><div class="frow small">History could not be loaded (offline?)</div></div>`;
   showModal(`<div class="modal-hdr"><button class="mbtn" onclick="closeModal()">Close</button><h2>${esc(l.name)}</h2><span style="width:52px"></span></div>
     <div class="fgroup">
       <div class="frow"><label>Where</label><span>${esc(l.city)}, ${esc(l.state)}</span></div>
@@ -708,7 +802,8 @@ function openLocationDetail(idx) {
       <div class="frow"><label>Next scheduled</label><span>${nv ? esc(fmtSheetDate(nv)) : "Not scheduled"}</span></div>
     </div>
     ${lv && lv.source === "previous" ? '<div class="center small">From the sheet’s Previous Visit column — the visit before this rotation.</div>' : ""}
-    ${!lv && l.isCommunity ? '<div class="center small">Community visits are only recorded once a Saturday community is named on a row, so there may be older visits in the sheet’s Visit History tab.</div>' : ""}`);
+    ${!lv && l.isCommunity && !visitHistory ? '<div class="center small">Community visits are only recorded once a Saturday community is named on a row, so there may be older visits in the sheet’s Visit History tab.</div>' : ""}
+    <div class="flabel">Visit history</div>${histHTML}`);
 }
 function locListHTML() {
   const q = locSearch.trim().toLowerCase();
@@ -720,6 +815,7 @@ function locListHTML() {
     if (q && !((l.name + " " + l.city).toLowerCase().includes(q))) return false;
     return true;
   }).sort((a,b) => a.state.localeCompare(b.state) || a.city.localeCompare(b.city));
+  if (locType === "overdue") return overdueListHTML(items);
   if (!items.length) { _locList = []; return '<div class="card"><div class="row small">No matches</div></div>'; }
   // Held by index so the row's onclick never has to quote a name containing
   // "·", "&" or an apostrophe.
@@ -735,6 +831,32 @@ function locListHTML() {
       <span class="dot" style="background:${on?"var(--sep)":"var(--red)"}" title="${on?"scheduled":"not yet scheduled"}"></span></div>`;
   }
   return h + "</div>" + `<div class="center small">Red dot = not yet scheduled this rotation · ↺ = last visited · ${items.length} shown</div>`;
+}
+// Overdue: not yet scheduled this rotation (Sunday or Saturday column) and last
+// visited 12+ months ago, longest first; never-visited ones follow, marked.
+function overdueListHTML(items) {
+  const sched = new Set();
+  rows.forEach(r => { sched.add((r.churchVisit || "").trim().toLowerCase()); sched.add((r.communityVisit || "").trim().toLowerCase()); });
+  const dated = [], never = [];
+  for (const l of items) {
+    if (sched.has((l.name + " · " + l.city).toLowerCase())) continue;
+    const d = latestVisit(l);
+    if (!d) never.push({l, d:null});
+    else if (monthsSince(d) >= 12) dated.push({l, d});
+  }
+  dated.sort((a, b) => a.d - b.d);
+  const list = [...dated, ...never];
+  _locList = list.map(x => x.l);
+  if (!list.length) return '<div class="card"><div class="row small">Nothing overdue</div></div>';
+  let h = '<div class="card">';
+  list.forEach((x, i) => {
+    const m = x.d ? monthsSince(x.d) : null;
+    h += `<div class="row" style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer" onclick="openLocationDetail(${i})">
+      <div><div class="pname" style="font-weight:500">${esc(x.l.name)}</div><div class="psub">${esc(x.l.city)}, ${esc(x.l.state)} · ${x.l.isCommunity?"Community":"Church"}${x.d ? " · ↺ " + esc(fmtSheetDate(x.d)) : ""}</div></div>
+      <span class="small" style="white-space:nowrap;${x.d?"color:var(--red);font-weight:600":""}">${x.d ? m + " months" : "no visit on record"}</span></div>`;
+  });
+  const note = historyState === "old" ? " · Update the Apps Script for full history" : "";
+  return h + "</div>" + `<div class="center small">Not scheduled this rotation and last visited 12+ months ago · ${list.length} shown${note}</div>`;
 }
 function openLocationForm() {
   showModal(`
@@ -1131,6 +1253,7 @@ render();
 fetchSchedule();
 fetchSynced();
 fetchPriests();
+fetchHistory();
 refreshFcmToken();
 </script>
 </body>

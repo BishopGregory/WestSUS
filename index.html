@@ -6,97 +6,150 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="WestSUS">
-<meta name="theme-color" content="#1a3a5c">
+<meta name="theme-color" content="#f6f0e4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16100e" media="(prefers-color-scheme: dark)">
 <title>WestSUS</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <style>
-:root { --accent:#1a3a5c; --bg:#f2f2f7; --card:#fff; --text:#1c1c1e; --sec:#8e8e93; --sep:#e5e5ea; --red:#c02b2b; --green:#2a7a2a; --purple:#7a4fa0; }
-@media (prefers-color-scheme: dark) { :root { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --sec:#98989f; --sep:#2c2c2e; --accent:#7fb2e5; --purple:#b18cd0; } }
+:root {
+  --bg:#f6f0e4; --card:#fffcf6; --text:#2b1f1a; --sec:#83715f; --sep:#e9dfcd;
+  --accent:#7d1d2c; --accent-soft:rgba(125,29,44,0.08); --gold:#a8823a; --gold-soft:rgba(168,130,58,0.14);
+  --red:#b3261e; --green:#2f6b3a; --purple:#6d4a8c; --shadow:0 1px 2px rgba(60,35,20,0.06),0 2px 10px rgba(60,35,20,0.05);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg:#16100e; --card:#221917; --text:#f2e9dc; --sec:#a8978a; --sep:#3a2c27;
+  --accent:#d8b46a; --accent-soft:rgba(216,180,106,0.12); --gold:#b8955a; --gold-soft:rgba(184,149,90,0.14); --wine:#4d1820;
+  --red:#f08a80; --green:#8fcf98; --purple:#c3a6dd; --shadow:none;
+} }
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding-bottom:calc(66px + env(safe-area-inset-bottom)); }
-header { position:sticky; top:0; z-index:20; background:var(--bg); padding:12px 16px 8px; display:flex; align-items:center; justify-content:space-between; padding-left:calc(16px + env(safe-area-inset-left)); padding-right:calc(16px + env(safe-area-inset-right)); }
-header h1 { font-size:26px; margin:0; font-weight:800; }
-.hbtns { display:flex; gap:4px; }
-.hbtn { background:none; border:none; color:var(--accent); font-size:20px; cursor:pointer; min-width:42px; min-height:42px; display:flex; align-items:center; justify-content:center; border-radius:10px; }
-main { padding:0 12px; max-width:720px; margin:0 auto; }
-.card { background:var(--card); border-radius:12px; margin-bottom:10px; overflow:hidden; }
-.row { padding:11px 14px; border-bottom:0.5px solid var(--sep); cursor:pointer; }
+html { scroll-padding-top:112px; }
+body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding-bottom:calc(70px + env(safe-area-inset-bottom)); }
+svg.i { width:1em; height:1em; vertical-align:-0.15em; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+header { position:sticky; top:0; z-index:20; background:var(--bg); padding:calc(10px + env(safe-area-inset-top)) 16px 8px; display:flex; align-items:center; justify-content:space-between; padding-left:calc(18px + env(safe-area-inset-left)); padding-right:calc(10px + env(safe-area-inset-right)); border-bottom:1px solid transparent; background-image:linear-gradient(to right, transparent, var(--gold) 15%, var(--gold) 85%, transparent); background-size:100% 1px; background-repeat:no-repeat; background-position:bottom; }
+header h1 { font-family:var(--serif); font-size:29px; margin:0; font-weight:600; letter-spacing:0.2px; color:var(--accent); }
+.hbtns { display:flex; gap:2px; }
+.hbtn { background:none; border:none; color:var(--accent); font-size:21px; cursor:pointer; min-width:42px; min-height:42px; display:flex; align-items:center; justify-content:center; border-radius:12px; }
+.hbtn:active { background:var(--accent-soft); }
+main { padding:6px 12px 0; max-width:720px; margin:0 auto; }
+.card { background:var(--card); border-radius:14px; margin-bottom:12px; overflow:hidden; box-shadow:var(--shadow); border:1px solid var(--sep); }
+.row { padding:12px 14px; border-bottom:1px solid var(--sep); cursor:pointer; }
 .row:last-child { border-bottom:none; }
-.month-hdr { font-size:11px; font-weight:700; text-transform:uppercase; color:var(--sec); padding:16px 16px 6px; letter-spacing:0.4px; }
-.special { font-size:12px; font-style:italic; padding:8px 14px; }
-.special.unavail { color:#c05050; background:rgba(200,60,60,0.06); }
+.row:active { background:var(--accent-soft); }
+.month-hdr { font-family:var(--serif); font-size:13px; font-weight:600; font-variant:small-caps; text-transform:lowercase; color:var(--gold); padding:18px 6px 7px; letter-spacing:0.8px; display:flex; align-items:center; gap:10px; }
+.month-hdr::after { content:""; flex:1; height:1px; background:linear-gradient(to right, var(--gold-soft), transparent); }
+.special { font-size:12.5px; font-style:italic; padding:9px 14px; display:flex; gap:6px; align-items:center; border-bottom:1px solid var(--sep); }
+.special:last-child { border-bottom:none; }
+.special.unavail { color:var(--red); background:rgba(179,38,30,0.05); }
 .special.open { color:var(--sec); }
-.special.tentative { color:#c07820; background:rgba(220,140,30,0.07); }
-.vrow { display:flex; gap:10px; align-items:flex-start; }
-.vdate { width:88px; flex-shrink:0; font-size:12px; font-weight:600; }
+.special.tentative { color:#a5691a; background:rgba(200,130,30,0.07); }
+.vrow { display:flex; gap:12px; align-items:center; }
+.vdate { width:46px; flex-shrink:0; text-align:center; line-height:1; border-radius:10px; padding:6px 0 5px; background:var(--accent-soft); color:var(--accent); }
+.vdate .mo { display:block; font-size:10px; font-weight:700; letter-spacing:0.9px; text-transform:uppercase; white-space:nowrap; }
+.vdate .dy { display:block; font-family:var(--serif); font-size:21px; font-weight:600; margin-top:2px; white-space:nowrap; }
+.vdate .raw { display:block; font-size:10px; font-weight:600; white-space:normal; }
 .vmain { flex:1; min-width:0; }
-.vchurch { font-size:15px; font-weight:500; }
-.vprev { font-size:11px; color:var(--sec); margin-top:1px; }
+.vchurch { font-size:15.5px; font-weight:500; }
+.vprev { font-size:11.5px; color:var(--sec); margin-top:2px; }
 .vprev.gap { color:var(--red); }
-.vnotes { font-size:11px; color:var(--sec); font-style:italic; margin-top:1px; }
-.satrow { font-size:11px; color:var(--purple); background:rgba(140,80,200,0.08); border-radius:5px; padding:2px 7px; display:inline-block; margin-bottom:4px; }
-.badge { font-size:10px; font-weight:700; padding:3px 7px; border-radius:99px; flex-shrink:0; }
-.done { opacity:0.45; }
-.done .vchurch { font-weight:400; }
-.today-row { box-shadow: inset 3px 0 0 var(--accent); }
+.vnotes { font-size:11.5px; color:var(--sec); font-style:italic; margin-top:2px; }
+.satrow { font-size:11px; color:var(--purple); background:rgba(109,74,140,0.09); border-radius:6px; padding:2px 8px; display:inline-block; margin:0 0 7px 58px; }
+.badge { font-size:10px; font-weight:700; padding:3px 8px; border-radius:99px; flex-shrink:0; letter-spacing:0.4px; background:var(--bb); color:var(--bf); }
+@media (prefers-color-scheme: dark) { .badge { background:transparent; color:var(--bb); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--bb) 45%, transparent); } }
+.done .vdate { background:transparent; color:var(--sec); }
+.done .vchurch { font-weight:400; color:var(--sec); }
+.done .vchurch::before { content:"✓ "; color:var(--gold); }
+.today-row { box-shadow: inset 3px 0 0 var(--gold); background:var(--gold-soft); }
+.today-row .vdate { background:var(--accent); color:var(--card); }
 .unsynced { font-size:11px; color:var(--red); font-weight:600; }
-.tabbar { position:fixed; bottom:0; left:0; right:0; display:flex; background:var(--card); border-top:0.5px solid var(--sep); padding-bottom:env(safe-area-inset-bottom); padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); z-index:30; }
-.tab { flex:1; text-align:center; padding:7px 0 5px; font-size:9.5px; color:var(--sec); cursor:pointer; border:none; background:none; min-height:46px; }
-.tab .ti { font-size:20px; display:block; margin-bottom:1px; }
+.tabbar { position:fixed; bottom:0; left:0; right:0; display:flex; background:color-mix(in srgb, var(--card) 92%, transparent); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); border-top:1px solid var(--sep); padding-bottom:env(safe-area-inset-bottom); padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); z-index:30; }
+.tab { flex:1; text-align:center; padding:8px 0 6px; font-size:10px; color:var(--sec); cursor:pointer; border:none; background:none; min-height:50px; font-family:inherit; position:relative; }
+.tab .ti { font-size:23px; display:block; margin-bottom:2px; line-height:1; }
 .tab.active { color:var(--accent); font-weight:600; }
-.banner { position:fixed; bottom:calc(72px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:var(--card); border-radius:99px; padding:8px 16px; font-size:12px; box-shadow:0 4px 20px rgba(0,0,0,0.25); z-index:40; display:flex; gap:8px; align-items:center; max-width:90vw; }
-.banner button { border:none; background:var(--accent); color:#fff; border-radius:99px; padding:6px 14px; font-size:12px; font-weight:600; cursor:pointer; }
-.modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:50; display:flex; align-items:flex-end; justify-content:center; }
-.modal { background:var(--bg); width:100%; max-width:600px; max-height:92vh; border-radius:16px 16px 0 0; overflow-y:auto; padding:0 14px 30px; }
-.modal-hdr { position:sticky; top:0; background:var(--bg); display:flex; justify-content:space-between; align-items:center; padding:12px 2px 10px; z-index:5; gap:6px; }
-.modal-hdr h2 { font-size:17px; margin:0; text-align:center; flex:1; }
-.mbtn { border:none; background:none; color:var(--accent); font-size:15px; cursor:pointer; font-weight:400; min-width:52px; min-height:44px; }
+.tab.active::before { content:""; position:absolute; top:0; left:30%; right:30%; height:2px; border-radius:0 0 2px 2px; background:var(--gold); }
+.banner { position:fixed; bottom:calc(76px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:var(--card); border:1px solid var(--sep); border-radius:99px; padding:8px 16px; font-size:12.5px; box-shadow:0 6px 24px rgba(40,20,10,0.22); z-index:40; display:flex; gap:8px; align-items:center; max-width:90vw; }
+.banner .i { color:var(--gold); font-size:15px; }
+.banner button { border:none; background:var(--accent); color:var(--card); border-radius:99px; padding:6px 14px; font-size:12px; font-weight:600; cursor:pointer; }
+.modal-bg { position:fixed; inset:0; background:rgba(30,15,10,0.45); z-index:50; display:flex; align-items:flex-end; justify-content:center; }
+.modal { background:var(--bg); width:100%; max-width:600px; max-height:92vh; border-radius:20px 20px 0 0; overflow-y:auto; padding:0 14px 30px; box-shadow:0 -8px 30px rgba(30,15,10,0.2); }
+.modal-hdr { position:sticky; top:0; background:var(--bg); display:flex; justify-content:space-between; align-items:center; padding:12px 2px 10px; z-index:5; gap:6px; border-bottom:1px solid var(--sep); margin-bottom:12px; }
+.modal-hdr h2 { font-family:var(--serif); font-size:19px; font-weight:600; margin:0; text-align:center; flex:1; }
+.mbtn { border:none; background:none; color:var(--accent); font-size:15px; cursor:pointer; font-weight:400; min-width:52px; min-height:44px; font-family:inherit; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
 .mbtn.bold { font-weight:700; }
 .mbtn:disabled { opacity:0.4; }
-.fgroup { background:var(--card); border-radius:12px; margin-bottom:14px; overflow:hidden; }
-.frow { display:flex; justify-content:space-between; align-items:center; padding:11px 14px; border-bottom:0.5px solid var(--sep); font-size:15px; gap:10px; }
+.fgroup { background:var(--card); border-radius:14px; margin-bottom:14px; overflow:hidden; border:1px solid var(--sep); box-shadow:var(--shadow); }
+.frow { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid var(--sep); font-size:15px; gap:10px; }
 .frow:last-child { border-bottom:none; }
 .frow label { flex-shrink:0; }
 .frow input, .frow select, .frow textarea { border:none; background:none; color:var(--accent); font-size:15px; text-align:right; flex:1; min-width:0; outline:none; font-family:inherit; }
 .frow textarea { text-align:left; resize:vertical; }
 /* The rule above strips borders/background, which makes a checkbox invisible. */
 .frow input[type=checkbox] { flex:0 0 auto; width:22px; height:22px; -webkit-appearance:checkbox; appearance:auto; accent-color:var(--accent); }
-.flabel { font-size:11px; font-weight:600; text-transform:uppercase; color:var(--sec); padding:0 14px 6px; letter-spacing:0.4px; }
+.flabel { font-size:11px; font-weight:700; text-transform:uppercase; color:var(--gold); padding:0 14px 6px; letter-spacing:0.8px; }
 .danger { color:var(--red) !important; }
-.search { width:100%; padding:10px 14px; border-radius:10px; border:none; background:var(--card); color:var(--text); font-size:15px; margin-bottom:10px; outline:none; }
-.pname { font-size:15px; font-weight:600; }
-.psub { font-size:12px; color:var(--sec); margin-top:1px; }
-.ptag { font-size:10px; font-weight:700; padding:2px 7px; border-radius:99px; background:rgba(150,100,20,0.12); color:#8a6010; }
-.anniv { background:rgba(30,120,60,0.1); color:var(--green); font-size:11px; padding:2px 8px; border-radius:99px; font-weight:600; }
-.monk { background:rgba(140,80,200,0.12); color:var(--purple); font-size:10px; padding:2px 7px; border-radius:99px; font-weight:600; }
+.search { width:100%; padding:11px 14px; border-radius:12px; border:1px solid var(--sep); background:var(--card); color:var(--text); font-size:15px; margin-bottom:12px; outline:none; font-family:inherit; box-shadow:var(--shadow); }
+.search:focus { border-color:var(--gold); }
+.pname { font-family:var(--serif); font-size:16.5px; font-weight:600; }
+.psub { font-size:12px; color:var(--sec); margin-top:2px; }
+.ptag { font-size:10px; font-weight:700; padding:2px 8px; border-radius:99px; background:var(--gold-soft); color:var(--gold); letter-spacing:0.3px; }
+.anniv { background:rgba(47,107,58,0.1); color:var(--green); font-size:11px; padding:2px 8px; border-radius:99px; font-weight:600; display:inline-flex; gap:4px; align-items:center; }
+.monk { background:rgba(109,74,140,0.12); color:var(--purple); font-size:10px; padding:2px 8px; border-radius:99px; font-weight:600; }
 .check { color:var(--accent); font-weight:700; }
 .small { font-size:12px; color:var(--sec); }
 .center { text-align:center; padding:40px 20px; color:var(--sec); }
-.spin { display:inline-block; width:22px; height:22px; border:2.5px solid var(--sep); border-top-color:var(--accent); border-radius:50%; animation:sp 0.8s linear infinite; }
+.spin { display:inline-block; width:22px; height:22px; border:2.5px solid var(--sep); border-top-color:var(--gold); border-radius:50%; animation:sp 0.8s linear infinite; }
 @keyframes sp { to { transform:rotate(360deg); } }
-.chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
-.chip { display:inline-block; font-size:13px; padding:7px 13px; border-radius:99px; background:var(--card); cursor:pointer; border:1px solid var(--sep); color:var(--text); }
-.chip.on { background:var(--accent); color:#fff; border-color:var(--accent); }
-.partline { display:flex; justify-content:space-between; padding:9px 14px; font-size:13px; border-bottom:0.5px solid var(--sep); cursor:pointer; }
+.chips { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; }
+.chip { display:inline-flex; align-items:center; gap:5px; font-size:13px; padding:7px 13px; border-radius:99px; background:var(--card); cursor:pointer; border:1px solid var(--sep); color:var(--text); font-family:inherit; }
+.chip.on { background:var(--accent); color:var(--card); border-color:var(--accent); }
+.partline { display:flex; justify-content:space-between; padding:9px 14px; font-size:13px; border-bottom:1px solid var(--sep); cursor:pointer; }
 .assignee { color:var(--accent); font-weight:600; }
-.offline-note { background:rgba(200,140,30,0.12); color:#9a6a10; font-size:12px; padding:8px 12px; border-radius:10px; margin-bottom:10px; }
+.offline-note { background:rgba(200,140,30,0.12); color:#8f5f0c; font-size:12px; padding:9px 12px; border-radius:12px; margin-bottom:10px; display:flex; gap:6px; align-items:center; }
+@media (prefers-color-scheme: dark) { .vdate { background:var(--wine); color:#f0dcae; } .today-row .vdate { background:var(--accent); color:#1a120f; } .chip.on, .banner button { color:#1a120f; } .offline-note { color:var(--gold); } .special.tentative { color:#e0a55a; } }
 a.tel { color:var(--accent); text-decoration:none; }
-.msgbox { background:var(--card); border-radius:10px; padding:12px 14px; font-size:13px; line-height:1.5; white-space:pre-wrap; margin-bottom:10px; }
+.msgbox { background:var(--card); border:1px solid var(--sep); border-radius:12px; padding:12px 14px; font-size:13px; line-height:1.55; white-space:pre-wrap; margin-bottom:10px; }
 .dot { width:8px; height:8px; border-radius:99px; flex-shrink:0; display:inline-block; }
+.fold { display:flex; align-items:center; gap:10px; font-size:14.5px; color:var(--sec); }
+.foldic { color:var(--gold); font-size:20px; display:inline-flex; }
+.ficon { color:var(--gold); font-size:19px; display:inline-flex; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+<symbol id="i-cross" viewBox="0 0 24 24"><path d="M12 2.5v19M7 7.5h10M8.5 15.5h7"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.3"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5C7 18 10 18.5 12 20c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-export" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5L12 18l2.5-2.5"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11"/><circle cx="4.8" cy="7" r=".6"/><circle cx="4.8" cy="12" r=".6"/><circle cx="4.8" cy="17" r=".6"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v4.5H15"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+<symbol id="i-belloff" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 9.5-4.9M18 10.5v6l1.5 2h-15M10 20.5a2.2 2.2 0 0 0 4 0M4 4l16 16"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 9.5h16v3H4zM5.5 12.5V20h13v-7.5M12 9.5V20M12 9.5C10 6 7 6 7.5 8s4.5 1.5 4.5 1.5 3.5.5 4.5-1.5S14 6 12 9.5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7L16 9.5"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4L2.8 19.5h18.4zM12 10v4.5M12 17.2v.3"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l8-8"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-1.5-2-1.5-3C7.5 10 6 12.5 6 15a6 6 0 0 0 6 6z"/></symbol>
+</defs></svg>
 <header><h1 id="title">Schedule</h1><div class="hbtns" id="hbtns"></div></header>
 <main id="main"></main>
 <nav class="tabbar">
-  <button class="tab active" data-tab="schedule"><span class="ti">📅</span>Schedule</button>
-  <button class="tab" data-tab="priests"><span class="ti">⛪</span>Priests</button>
-  <button class="tab" data-tab="locations"><span class="ti">📍</span>Locations</button>
-  <button class="tab" data-tab="liturgy"><span class="ti">📜</span>Liturgy</button>
-  <button class="tab" data-tab="feasts"><span class="ti">✨</span>Feasts</button>
-  <button class="tab" data-tab="search"><span class="ti">🔍</span>Search</button>
+  <button class="tab active" data-tab="schedule"><span class="ti"><svg class="i"><use href="#i-cal"/></svg></span>Schedule</button>
+  <button class="tab" data-tab="priests"><span class="ti"><svg class="i"><use href="#i-cross"/></svg></span>Priests</button>
+  <button class="tab" data-tab="locations"><span class="ti"><svg class="i"><use href="#i-pin"/></svg></span>Locations</button>
+  <button class="tab" data-tab="liturgy"><span class="ti"><svg class="i"><use href="#i-book"/></svg></span>Liturgy</button>
+  <button class="tab" data-tab="feasts"><span class="ti"><svg class="i"><use href="#i-star"/></svg></span>Feasts</button>
+  <button class="tab" data-tab="search"><span class="ti"><svg class="i"><use href="#i-search"/></svg></span>Search</button>
 </nav>
 <div id="banner"></div>
 <div id="modal"></div>
@@ -116,16 +169,33 @@ let loading = false, fetchError = null, syncMsg = null, pendingRetry = null;
 let unsyncedRows = new Set();
 let pendingDeleteRows = new Set();
 let tab = "schedule";
+let scrolledToNext = false;
+let showDone = false;   // completed visits start folded into one row
 let distributions = safeParse("liturgy_dists", []);
-let priests = safeParse("priests_cache", []);
+// The same parish entered under two names in the Priests tab: show one name.
+const CHURCH_ALIASES = {"st. meena, keller": "St. Meena, Fort Worth"};
+function normPriests(list) { return (list || []).map(p => { const a = CHURCH_ALIASES[String(p.church || "").trim().toLowerCase()]; return a ? {...p, church:a} : p; }); }
+let priests = normPriests(safeParse("priests_cache", []));
 let priestsFetched = false;
 let notesStore = safeParse("westsus_notes_v1", {});          // { "First Last": [{date,text}] }
 let feasts = safeParse("westsus_feasts_v1", null);
 let customLocations = safeParse("custom_locations", []);
+// Feast records and added locations live in the Google Sheet once this device
+// has done its one-time upload ("sync_migrated_v1"). Until then — or if the
+// deployed Apps Script is too old to know these actions — they stay device-local.
+let sheetSync = localStorage.getItem("sync_migrated_v1") === "1";
+// Changes not yet confirmed by the sheet, oldest first: {action, item} or {action, id}.
+// Kept in localStorage so a failed save survives closing the app; every list
+// fetched from the sheet is shown with these re-applied on top.
+let outbox = safeParse("sync_outbox", []);
+let migrating = false, flushing = false;
+const flushedLog = [];   // ops confirmed during this page load (the sheet copy may predate them)
 let pQ = "", locSearch = "", searchQ = "", feastMode = "year";
 let locType = "all", locState = "All";
 
 const $ = s => document.querySelector(s);
+const ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
+const FEAST_IC = {nativity:"star", theophany:"drop", palmSunday:"leaf", resurrection:"cross", pentecost:"flame"};
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ═══ Dates ═══ */
@@ -195,7 +265,7 @@ async function fetchSchedule() {
 async function fetchPriests() {
   try {
     const res = await fetch(WEBAPP_URL + "?action=getPriests", {cache:"no-store"});
-    if (res.ok) { const j = await res.json(); if (j && Array.isArray(j.priests) && j.priests.length) { priests = j.priests; localStorage.setItem("priests_cache", JSON.stringify(priests)); } }
+    if (res.ok) { const j = await res.json(); if (j && Array.isArray(j.priests) && j.priests.length) { priests = normPriests(j.priests); localStorage.setItem("priests_cache", JSON.stringify(priests)); } }
   } catch (e) {}
   priestsFetched = true;
   if (["priests","liturgy","search"].includes(tab)) render();
@@ -207,7 +277,7 @@ async function postAction(body, sheetRow, opts) {
   try {
     const res = await fetch(WEBAPP_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(body)});
     const json = await res.json();
-    if (json.error) throw new Error(json.error);
+    if (json.error || json.success === false) throw new Error(json.error || "save failed");
     syncMsg = {kind:"ok", text:json.message || "Saved"}; pendingRetry = null;
     if (sheetRow) unsyncedRows.delete(sheetRow);
     if (opts.onOk) opts.onOk();
@@ -224,18 +294,100 @@ async function postAction(body, sheetRow, opts) {
   }
 }
 
+/* ═══ Feasts + added locations ⇄ Google Sheet ═══ */
+async function getJSON(action) {
+  const res = await fetch(WEBAPP_URL + "?action=" + action, {cache:"no-store"});
+  return res.json();
+}
+async function postJSON(body) {
+  const res = await fetch(WEBAPP_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(body)});
+  const j = await res.json();
+  if (!j || j.success === false || j.error) throw new Error((j && j.error) || "save failed");
+  return j;
+}
+const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+let syncing = false;
+function saveOutbox() { localStorage.setItem("sync_outbox", JSON.stringify(outbox)); }
+function applyOps(fl, ll, ops) {
+  fl = fl.slice(); ll = ll.slice();
+  for (const op of ops) {
+    if (op.action === "saveFeast") { const i = fl.findIndex(x => String(x.id) === String(op.item.id)); if (i >= 0) fl[i] = op.item; else fl.unshift(op.item); }
+    else if (op.action === "deleteFeast") fl = fl.filter(x => String(x.id) !== String(op.id));
+    else if (op.action === "saveLocation") { const i = ll.findIndex(x => String(x.id) === String(op.item.id)); if (i >= 0) ll[i] = op.item; else ll.push(op.item); }
+  }
+  return [fl, ll];
+}
+// Post queued changes one at a time; stop at the first failure and keep the rest.
+async function flushOutbox() {
+  if (flushing || !sheetSync || !outbox.length) return;
+  flushing = true;
+  syncMsg = {kind:"syncing", text:"Saving…"}; renderBanner();
+  try {
+    while (outbox.length) { const op = outbox[0]; await postJSON(op); flushedLog.push(op); outbox.shift(); saveOutbox(); }
+    syncMsg = {kind:"ok", text:"Saved"}; pendingRetry = null; renderBanner();
+    setTimeout(() => { if (syncMsg && syncMsg.kind === "ok") { syncMsg = null; renderBanner(); } }, 3000);
+  } catch (e) {
+    syncMsg = {kind:"fail", text:"Not saved: " + (e.message || "network error")};
+    pendingRetry = () => flushOutbox();
+    renderBanner();
+  } finally { flushing = false; }
+}
+async function fetchSynced() {
+  if (syncing) return;
+  syncing = true;
+  const logStart = flushedLog.length;
+  try {
+    const [fr, lr] = await Promise.all([getJSON("getFeasts"), getJSON("getLocations")]);
+    if (!fr || !lr || !Array.isArray(fr.feasts) || !Array.isArray(lr.locations)) return;   // older script: stay device-local
+    let sf = fr.feasts, sl = lr.locations;
+    if (!sheetSync) {
+      // One-time upload of this device's items the sheet doesn't have yet (matched by id).
+      // Changes made while it runs are queued in the outbox and sent right after.
+      migrating = true;
+      try {
+        if (!feasts) seedFeasts();
+        let changed = false;
+        customLocations.forEach(l => { if (!l.id) { l.id = newId("l"); changed = true; } });
+        if (changed) localStorage.setItem("custom_locations", JSON.stringify(customLocations));
+        const hf = new Set(sf.map(f => String(f.id))), hl = new Set(sl.map(l => String(l.id)));
+        const upF = feasts.filter(f => !hf.has(String(f.id))), upL = customLocations.filter(l => !hl.has(String(l.id)));
+        if (upF.length) await postJSON({action:"importFeasts", items:upF});
+        if (upL.length) await postJSON({action:"importLocations", items:upL});
+        sf = sf.concat(upF); sl = sl.concat(upL);
+        sheetSync = true; localStorage.setItem("sync_migrated_v1", "1");
+      } catch (e) {
+        outbox = []; saveOutbox();   // not migrated: this device's own list stays the truth
+        throw e;
+      } finally { migrating = false; }
+    }
+    await flushOutbox();
+    // Sheet copy + anything confirmed since it was read + anything still waiting.
+    [feasts, customLocations] = applyOps(sf, sl, flushedLog.slice(logStart).concat(outbox));
+    localStorage.setItem("westsus_feasts_v1", JSON.stringify(feasts));
+    localStorage.setItem("custom_locations", JSON.stringify(customLocations));
+    if (tab === "feasts" || tab === "locations") render();
+  } catch (e) { /* offline or script error: keep the saved copy */ }
+  finally { syncing = false; }
+}
+// Queue one change for the sheet. The screen is already updated.
+function syncSend(op) {
+  if (!sheetSync && !migrating) return;   // device-local mode
+  outbox.push(op); saveOutbox();
+  flushOutbox();
+}
+
 /* ═══ Router ═══ */
 function render() {
   $("#title").textContent = {schedule:"Schedule", priests:"Priests", locations:"Locations", liturgy:"Liturgy", feasts:"Feasts", search:"Search"}[tab];
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
   const hb = $("#hbtns");
-  if (tab === "schedule") hb.innerHTML = '<button class="hbtn" onclick="openAdd()">＋</button><button class="hbtn" onclick="exportICS()">📆</button><button class="hbtn" onclick="openUnscheduled()">☰</button><button class="hbtn" onclick="fetchSchedule()">↻</button>';
-  else if (tab === "liturgy") hb.innerHTML = '<button class="hbtn" onclick="openNewDist()">＋</button>';
-  else if (tab === "feasts") hb.innerHTML = '<button class="hbtn" onclick="openFeastForm(null)">＋</button>';
-  else if (tab === "locations") hb.innerHTML = '<button class="hbtn" onclick="openLocationForm()">＋</button>';
-  else if (tab === "priests") hb.innerHTML = localStorage.getItem("fcm_registered")
-    ? '<button class="hbtn" title="Anniversary notifications on" disabled>🔔</button>'
-    : '<button class="hbtn" title="Enable anniversary notifications" onclick="enableNotifications()">🔔</button>';
+  if (tab === "schedule") hb.innerHTML = `<button class="hbtn" title="Add visit" onclick="openAdd()">${ic("plus")}</button><button class="hbtn" title="Export to calendar" onclick="exportICS()">${ic("export")}</button><button class="hbtn" title="Unscheduled" onclick="openUnscheduled()">${ic("list")}</button><button class="hbtn" title="Refresh" onclick="fetchSchedule()">${ic("refresh")}</button>`;
+  else if (tab === "liturgy") hb.innerHTML = `<button class="hbtn" title="New distribution" onclick="openNewDist()">${ic("plus")}</button>`;
+  else if (tab === "feasts") hb.innerHTML = `<button class="hbtn" title="Add feast record" onclick="openFeastForm(null)">${ic("plus")}</button>`;
+  else if (tab === "locations") hb.innerHTML = `<button class="hbtn" title="Add location" onclick="openLocationForm()">${ic("plus")}</button>`;
+  else if (tab === "priests") hb.innerHTML = fcmOn()
+    ? `<button class="hbtn" title="${esc(fcmStatusText())}" onclick="enableNotifications()">${ic("bell")}</button>`
+    : `<button class="hbtn" title="Enable anniversary notifications" onclick="enableNotifications()">${ic("belloff")}</button>`;
   else hb.innerHTML = "";
   const m = $("#main");
   if (tab === "schedule") m.innerHTML = renderSchedule();
@@ -244,6 +396,12 @@ function render() {
   else if (tab === "liturgy") m.innerHTML = renderLiturgy();
   else if (tab === "feasts") m.innerHTML = renderFeasts();
   else if (tab === "search") m.innerHTML = renderSearch();
+  // Open the Schedule at the next upcoming visit — once per page load, and only
+  // if the user has not scrolled yet, so a later refresh never moves the page.
+  if (tab === "schedule" && !scrolledToNext && (showDone || !document.querySelector(".fold"))) {
+    const nx = document.getElementById("next-up");
+    if (nx) { scrolledToNext = true; if (window.scrollY === 0) nx.scrollIntoView({block:"start"}); }
+  }
 }
 
 /* ═══ Schedule tab ═══ */
@@ -251,12 +409,21 @@ function renderSchedule() {
   if (loading && !rows.length) return '<div class="center"><span class="spin"></span><br><br>Loading schedule…</div>';
   if (!rows.length) return `<div class="center">${fetchError ? esc(fetchError) + "<br><br>" : ""}<button class="chip" onclick="fetchSchedule()">Load schedule</button></div>`;
   let h = "";
-  if (fetchError) h += `<div class="offline-note">⚠︎ Showing saved schedule — couldn't refresh (${esc(fetchError)})</div>`;
-  let cardOpen = false;
+  if (fetchError) h += `<div class="offline-note">${ic("warn")} Showing saved schedule — couldn't refresh (${esc(fetchError)})</div>`;
+  let cardOpen = false, sawUpcoming = false;
+  // Fold everything before the month that holds the next upcoming visit into one tappable row.
+  const live = rows.filter(r => !pendingDeleteRows.has(r.sheetRow));
+  const nextIdx = live.findIndex(r => rowKind(r) === "visit" && !isDone(r));
+  let foldEnd = 0;
+  if (nextIdx > 0) { foldEnd = nextIdx; for (let k = nextIdx - 1; k >= 0; k--) if (rowKind(live[k]) === "month") { foldEnd = k; break; } }
+  const doneCount = live.slice(0, foldEnd).filter(r => rowKind(r) === "visit").length;
+  if (foldEnd > 0 && doneCount) h += `<div class="card"><div class="row fold" onclick="showDone=!showDone;render()"><span class="foldic">${ic("ok")}</span><span style="flex:1">${doneCount} completed visit${doneCount===1?"":"s"}</span><span class="small">${showDone?"Hide":"Show"}</span></div></div>`;
+  let idx = -1;
   const openCard = () => { if (!cardOpen) { h += '<div class="card">'; cardOpen = true; } };
   const closeCard = () => { if (cardOpen) { h += '</div>'; cardOpen = false; } };
-  for (const r of rows) {
-    if (pendingDeleteRows.has(r.sheetRow)) continue;
+  for (const r of live) {
+    idx++;
+    if (!showDone && doneCount && idx < foldEnd) continue;
     const kind = rowKind(r);
     if (kind === "month") { closeCard(); h += `<div class="month-hdr">${esc(r.communityVisit || r.satDate)}</div>`; continue; }
     openCard();
@@ -264,7 +431,7 @@ function renderSchedule() {
       // Dated rows are real schedule rows, so they stay editable (tap to change
       // back to a visit); undated blocks come from the sheet's text-only rows.
       const ud = parseSheetDate(r.sunDate);
-      h += `<div class="special unavail"${ud ? ` onclick="openEdit(${r.sheetRow})" style="cursor:pointer"` : ""}>✕ ${ud ? esc(r.sunDate) + " · " : ""}${esc(r.churchVisit)}${r.notes ? " — " + esc(r.notes) : ""}${unsyncedRows.has(r.sheetRow) ? ' <span class="unsynced">⚠︎ not saved</span>' : ""}</div>`;
+      h += `<div class="special unavail"${ud ? ` onclick="openEdit(${r.sheetRow})" style="cursor:pointer"` : ""}>✕ ${ud ? esc(r.sunDate) + " · " : ""}${esc(r.churchVisit)}${r.notes ? " — " + esc(r.notes) : ""}${unsyncedRows.has(r.sheetRow) ? ' <span class="unsynced">' + ic("warn") + ' not saved</span>' : ""}</div>`;
       continue;
     }
     if (kind === "open") { h += `<div class="special open">◌ ${esc(r.churchVisit)} — open</div>`; continue; }
@@ -273,18 +440,24 @@ function renderSchedule() {
     const col = AREA_COLORS[done ? "DONE" : (r.area in AREA_COLORS ? r.area : "OTHER")] || AREA_COLORS.OTHER;
     const gd = gapDays(r.previousVisit);
     const sat = (r.satDate && r.communityVisit && !r.communityVisit.includes("TBD")) ? `<div class="satrow">Sat ${esc(r.satDate)} · ${esc(r.communityVisit)}</div>` : "";
-    h += `<div class="row ${done?"done":""} ${tdy?"today-row":""}" onclick="openEdit(${r.sheetRow})">${sat}
+    const firstUp = !done && !sawUpcoming; if (firstUp) sawUpcoming = true;
+    h += `<div class="row ${done?"done":""} ${tdy?"today-row":""}"${firstUp?' id="next-up"':""} onclick="openEdit(${r.sheetRow})">${sat}
       <div class="vrow">
-        <div class="vdate" style="color:${done?"var(--sec)":col.fg}">${done?"✓ ":tdy?"▸ ":""}${esc(r.sunDate)}</div>
-        <div class="vmain"><div class="vchurch">${esc(r.churchVisit)}${unsyncedRows.has(r.sheetRow)?' <span class="unsynced">⚠︎ not saved</span>':""}</div>
+        ${dateBlock(r.sunDate)}
+        <div class="vmain"><div class="vchurch">${esc(r.churchVisit)}${unsyncedRows.has(r.sheetRow)?' <span class="unsynced">' + ic("warn") + ' not saved</span>':""}</div>
           ${!done && r.previousVisit ? `<div class="vprev ${gd>400?"gap":""}">↺ ${esc(r.previousVisit)}</div>`:""}
           ${!done && r.notes ? `<div class="vnotes">${esc(r.notes)}</div>`:""}</div>
-        ${!done && r.area ? `<span class="badge" style="background:${col.bg};color:${col.fg}">${esc(r.area)}</span>`:""}
+        ${!done && r.area ? `<span class="badge" style="--bb:${col.bg};--bf:${col.fg}">${esc(r.area)}</span>`:""}
       </div></div>`;
   }
   closeCard();
   if (lastUpdated) h += `<div class="center small">Last updated ${new Date(lastUpdated).toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}</div>`;
   return h;
+}
+function dateBlock(str) {
+  const d = parseSheetDate(str);
+  if (!d) return `<div class="vdate" title="${esc(str)}"><span class="raw">${esc(str)}</span></div>`;
+  return `<div class="vdate" title="${esc(str)}"><span class="mo">${d.toLocaleDateString("en-US",{month:"short"})}</span><span class="dy">${d.getDate()}</span></div>`;
 }
 function icsEsc(s) { return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n"); }
 function icsDate(d) { return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`; }
@@ -307,26 +480,77 @@ function exportICS() {
 function priestRank(p) { return PDF_RANK[p.first + " " + p.last] ?? (p.rank != null ? p.rank : 999); }
 function yearsSince(dstr) { const d = pdate(dstr); if (!d) return 0; const n = new Date(); let y = n.getFullYear() - d.getFullYear(); if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) y--; return y; }
 function nextAnniv(dstr) { const d = pdate(dstr); if (!d) return null; const t = today0(); let nx = new Date(t.getFullYear(), d.getMonth(), d.getDate()); if (nx < t) nx.setFullYear(t.getFullYear()+1); return {days: Math.round((nx-t)/86400000), short: nx.toLocaleDateString("en-US",{month:"short",day:"numeric"})}; }
-function annivBadge(dstr) { const a = nextAnniv(dstr); if (!a) return null; return a.days === 0 ? "🎉 today!" : a.days + "d"; }
+function annivBadge(dstr) { const a = nextAnniv(dstr); if (!a) return null; return a.days === 0 ? "today!" : a.days + "d"; }
 function fullName(p) { return (p.first + " " + p.last).trim(); }
+/* ── Anniversary push registration ──────────────────────────────────────────
+   FCM device tokens rotate on their own: Safari drops a push subscription
+   after long disuse, an iOS update, or a reinstall of the Home Screen app.
+   When that happens the sheet still holds the dead token, the next send gets
+   UNREGISTERED back and prunes it, and the daily 7am job then finds zero
+   devices and returns silently — no error, no notification, nothing to see.
+   Registering only once (the original behaviour, latched by a localStorage
+   flag that also greyed the bell out) made that state permanent and invisible.
+   So the token is now re-checked and re-posted about once a day whenever the
+   app is opened. registerDeviceToken is idempotent, so a re-post is free when
+   the row is already there and repairs the sheet when it isn't.           */
+const FCM_RECHECK_MS = 20 * 60 * 60 * 1000;   // ~daily
+
+function fcmOn() {
+  return ("Notification" in window) && Notification.permission === "granted"
+      && !!localStorage.getItem("fcm_registered");
+}
+function fcmStatusText() {
+  const t = Number(localStorage.getItem("fcm_checked") || 0);
+  return t ? "Anniversary notifications on — device confirmed with the server "
+             + new Date(t).toLocaleDateString("en-US", {month:"short", day:"numeric"})
+             + ". Tap to re-register now."
+           : "Anniversary notifications on. Tap to re-register now.";
+}
+
+async function getFcmToken() {
+  if (!("Notification" in window) || !("serviceWorker" in navigator)) throw new Error("Push notifications aren't supported in this browser.");
+  if (typeof firebase === "undefined" || !FIREBASE_CONFIG || FIREBASE_CONFIG.apiKey === "REPLACE_ME") throw new Error("Notifications aren't set up yet.");
+  const reg = await navigator.serviceWorker.ready;
+  if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+  return await firebase.messaging().getToken({vapidKey: FIREBASE_VAPID_KEY, serviceWorkerRegistration: reg});
+}
+
+// Only records success once the server confirms it, so a failed POST leaves the
+// bell showing "off" instead of silently claiming the device is registered.
+async function postFcmToken(token) {
+  const res = await fetch(WEBAPP_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({action:"registerDevice", token})});
+  const out = await res.json().catch(() => null);
+  if (!out || out.success === false) throw new Error((out && out.error) || "the server rejected the registration");
+  localStorage.setItem("fcm_token", token);
+  localStorage.setItem("fcm_registered", "1");
+  localStorage.setItem("fcm_checked", String(Date.now()));
+}
+
 async function enableNotifications() {
   try {
-    if (!("Notification" in window) || !("serviceWorker" in navigator)) { alert("Push notifications aren't supported in this browser."); return; }
-    if (typeof firebase === "undefined" || !FIREBASE_CONFIG || FIREBASE_CONFIG.apiKey === "REPLACE_ME") { alert("Notifications aren't set up yet."); return; }
     const perm = await Notification.requestPermission();
     if (perm !== "granted") { alert("Notification permission was not granted."); return; }
-    const reg = await navigator.serviceWorker.ready;
-    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-    const messaging = firebase.messaging();
-    const token = await messaging.getToken({vapidKey: FIREBASE_VAPID_KEY, serviceWorkerRegistration: reg});
+    const token = await getFcmToken();
     if (!token) { alert("Couldn't get a notification token."); return; }
-    await fetch(WEBAPP_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body: JSON.stringify({action:"registerDevice", token})});
-    localStorage.setItem("fcm_registered", "1");
+    await postFcmToken(token);
     render();
     alert("Anniversary notifications enabled — you'll get a push on the day of a priest's ordination or hegumen anniversary.");
   } catch (e) {
     alert("Couldn't enable notifications: " + e.message);
   }
+}
+
+// Silent daily re-check. Never prompts: it runs only where permission is
+// already granted, so a revoked permission just turns the bell back to the crossed-out bell.
+async function refreshFcmToken() {
+  try {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    if (Date.now() - Number(localStorage.getItem("fcm_checked") || 0) < FCM_RECHECK_MS) return;
+    const token = await getFcmToken();
+    if (!token) return;
+    await postFcmToken(token);
+    render();
+  } catch (e) { /* offline, or push unavailable — retry on the next open */ }
 }
 function renderPriests() {
   if (!priests.length) return priestsFetched
@@ -347,7 +571,7 @@ function priestListHTML() {
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
         <div><div class="pname">Fr. ${esc(fullName(p))} ${heg?'<span class="ptag">Hegumen</span>':""}</div>
         <div class="psub">${esc(p.church)} · ${yearsSince(p.priesthood)} yrs</div></div>
-        ${badge?`<span class="anniv">${soon.days===0?"🎉 today!":"🎉 "+soon.days+"d"}</span>`:""}
+        ${badge?`<span class="anniv">${ic("gift")}${soon.days===0?"today!":soon.days+"d"}</span>`:""}
       </div></div>`;
   }
   return h + (f.length ? "" : '<div class="row small">No matches</div>') + "</div>";
@@ -357,7 +581,7 @@ function openPriest(name) {
   const pd = pdate(p.priesthood), hd = pdate(p.hegumen);
   const rank = PDF_RANK[name] ?? (p.rank != null ? p.rank : "—");
   const notes = notesStore[name] || [];
-  const annivRow = (dstr, label) => { const a = nextAnniv(dstr); if (!a) return ""; return `<div class="frow"><label>${a.days===0?"Anniversary":"Next "+label+" anniv."}</label><span class="small">${a.days===0?"Today! 🎉":"In "+a.days+(a.days===1?" day":" days")+" ("+a.short+")"}</span></div>`; };
+  const annivRow = (dstr, label) => { const a = nextAnniv(dstr); if (!a) return ""; return `<div class="frow"><label>${a.days===0?"Anniversary":"Next "+label+" anniv."}</label><span class="small">${a.days===0?"Today!":"In "+a.days+(a.days===1?" day":" days")+" ("+a.short+")"}</span></div>`; };
   showModal(`
     <div class="modal-hdr"><button class="mbtn" onclick="closeModal()">Close</button><h2>Fr. ${esc(name)}</h2><button class="mbtn" onclick="openPriestForm('${esc(name).replace(/'/g,"\\'")}')">Edit</button></div>
     <div class="fgroup">
@@ -374,9 +598,9 @@ function openPriest(name) {
       <div class="frow"><label>Years as Hegumen</label><span class="small">${yearsSince(p.hegumen)} years</span></div>
       ${annivRow(p.hegumen,"hegumen")}</div>`:""}
     <div class="flabel">Anniversary message</div>
-    <div class="fgroup"><div class="frow" style="justify-content:center"><button class="mbtn" onclick="copyAnnivMsg('${esc(p.first).replace(/'/g,"\\'")}')">📋 Copy anniversary message</button></div></div>
+    <div class="fgroup"><div class="frow" style="justify-content:center"><button class="mbtn" onclick="copyAnnivMsg('${esc(p.first).replace(/'/g,"\\'")}')">${ic("copy")} Copy anniversary message</button></div></div>
     <div class="flabel">Private notes ${notes.length?"("+notes.length+")":""}</div>
-    <div class="fgroup"><div class="frow" style="justify-content:center"><button class="mbtn" onclick="openNotes('${esc(name).replace(/'/g,"\\'")}')">🔒 View / add notes</button></div></div>
+    <div class="fgroup"><div class="frow" style="justify-content:center"><button class="mbtn" onclick="openNotes('${esc(name).replace(/'/g,"\\'")}')">${ic("lock")} View / add notes</button></div></div>
   `);
 }
 function copyAnnivMsg(first) {
@@ -521,14 +745,16 @@ function openLocationForm() {
       <div class="frow"><label>State</label><select id="lf_state">${PSTATES.map(s=>`<option>${s}</option>`).join("")}</select></div>
       <div class="frow"><label>Community (not a full church)</label><input type="checkbox" id="lf_comm"></div>
     </div>
-    <div class="center small">Added locations are saved on this device.</div>`);
+    <div class="center small">${sheetSync ? "Added locations are saved to the Google Sheet." : "Added locations are saved on this device."}</div>`);
 }
 function saveLocation() {
   const name = $("#lf_name").value.trim(), city = $("#lf_city").value.trim();
   if (!name || !city) { alert("Name and city are required."); return; }
-  customLocations.push({name, city, state:$("#lf_state").value, isCommunity:$("#lf_comm").checked});
+  const loc = {id:newId("l"), name, city, state:$("#lf_state").value, isCommunity:$("#lf_comm").checked};
+  customLocations.push(loc);
   localStorage.setItem("custom_locations", JSON.stringify(customLocations));
   closeModal(); render();
+  syncSend({action:"saveLocation", item:loc});
 }
 
 /* ═══ Shared modal + list helpers ═══ */
@@ -663,7 +889,7 @@ function openNewDist() {
 function createDist() { distributions.unshift({date:$("#d_date").value, region:$("#d_region").value, comm:+$("#d_comm").value, water:+$("#d_water").value, notes:$("#d_notes").value, entries:[]}); saveDists(); closeModal(); openDist(0); }
 function distClergyPool() {
   const senior = SENIOR_CLERGY.map(c => ({name:c.name, title:c.title, church:c.church, group:"Senior"}));
-  const west = priests.map(p => ({name:fullName(p), title:"Fr.", church:p.church, group:"WestSUS", state:p.state}));
+  const west = priests.map(p => ({name:fullName(p), title:"Fr.", church:p.church, group:"WestSUS", state:p.state, area:p.area || churchArea(p.church)}));
   const fl = FLORIDA_CLERGY.map(c => ({name:c[0], title:"Fr.", church:c[1], group:"Florida"}));
   const cn = CENTRAL_CLERGY.map(c => ({name:c[0], title:"Fr.", church:c[1], group:"Central"}));
   return [...senior, ...west, ...fl, ...cn].sort((a,b) => rankOf(a.name) - rankOf(b.name));
@@ -695,7 +921,7 @@ function openDist(i) {
   const assignedIds = new Set(d.entries.flatMap(e => e.parts));
   const anyOpen = d.entries.some(en => !_collapsed.has(en.name));
   let h = `<div class="modal-hdr"><button class="mbtn" onclick="closeModal();render()">Done</button><h2>${new Date(d.date+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"})}${d.region?" · "+esc(d.region):""}</h2><button class="mbtn danger" onclick="delDist(${i})">Delete</button></div>
-    <div class="chips"><span class="chip" onclick="openClergyPicker(${i})">＋ Clergy</span><span class="chip" onclick="autoAssign(${i})">⚡ Auto-assign</span><span class="chip" onclick="copyDist(${i})">📋 Copy full text</span>${d.entries.length ? `<span class="chip" onclick="setAllCollapsed(${i},${anyOpen})">${anyOpen ? "▸ Collapse all" : "▾ Expand all"}</span>` : ""}</div>`;
+    <div class="chips"><span class="chip" onclick="openClergyPicker(${i})">＋ Clergy</span><span class="chip" onclick="autoAssign(${i})">${ic("bolt")} Auto-assign</span><span class="chip" onclick="copyDist(${i})">${ic("copy")} Copy full text</span>${d.entries.length ? `<span class="chip" onclick="setAllCollapsed(${i},${anyOpen})">${anyOpen ? "▸ Collapse all" : "▾ Expand all"}</span>` : ""}</div>`;
   if (!d.entries.length) h += '<div class="center small">Add the clergy who are present (＋ Clergy), then auto-assign.</div>';
   for (let e = 0; e < d.entries.length; e++) {
     const en = d.entries[e];
@@ -767,14 +993,21 @@ function filterClergy() { const q = $("#csearch").value.toLowerCase(); document.
 function addClergyIdx(i, idx) { const c = _pool[idx]; if (!c) return; distributions[i].entries.push({name:c.name, title:c.title, parts:[]}); resortEntries(i); saveDists(); openDist(i); }
 function addRegion(i, region) {
   const d = distributions[i]; const have = new Set(d.entries.map(e => e.name));
-  let pool = distClergyPool().filter(c => !have.has(c.name));
+  let pool = distClergyPool().filter(c => !have.has(c.name)), noArea = [];
   if (region === "WestSUS") pool = pool.filter(c => c.group === "WestSUS");
   else if (["TX","AZ","OK","NM"].includes(region)) pool = pool.filter(c => c.group === "WestSUS" && c.state === region);
-  else if (["DFW","HOU","SA"].includes(region)) pool = pool.filter(c => c.group === "WestSUS" && churchArea(c.church) === region);
+  else if (["DFW","HOU","SA"].includes(region)) {
+    // A Texas priest whose church isn't on the area lists (and has no Area in
+    // the Priests tab) can't be placed — name him instead of skipping silently.
+    noArea = pool.filter(c => c.group === "WestSUS" && !c.area && (!c.state || c.state === "TX"));
+    pool = pool.filter(c => c.group === "WestSUS" && c.area === region);
+  }
   else pool = pool.filter(c => c.group === region);
-  if (!pool.length) { alert("No more clergy to add from that region."); return; }
+  const warn = noArea.length ? "\n\nNot added — no area is set for:\n" + noArea.map(c => `• Fr. ${c.name} (${c.church || "no church"})`).join("\n") + "\n\nType the area (e.g. DFW) in the Area column of the Priests tab in the Google Sheet, or add him by name below." : "";
+  if (!pool.length) { alert("No more clergy to add from that region." + warn); return; }
   pool.forEach(c => d.entries.push({name:c.name, title:c.title, parts:[]}));
   resortEntries(i); saveDists(); openDist(i);
+  if (warn) alert("Added " + pool.length + " clergy." + warn);
 }
 function resortEntries(i) { distributions[i].entries.sort((a,b) => rankOf(a.name) - rankOf(b.name)); }
 function addManualClergy(i) {
@@ -807,7 +1040,7 @@ function copyDist(i) {
 /* ═══ Feasts tab ═══ */
 function seedFeasts() { feasts = DEFAULT_FEAST_VISITS.map((f,i) => ({id:"seed"+i, year:f.year, feast:f.feast, location:f.location, notes:f.notes||"", isMonkPriest:!!f.isMonkPriest})); localStorage.setItem("westsus_feasts_v1", JSON.stringify(feasts)); }
 function feastName(key) { const f = MAJOR_FEASTS.find(x => x.key === key); return f ? f.name : key; }
-function feastIcon(key) { const f = MAJOR_FEASTS.find(x => x.key === key); return f ? f.icon : "✨"; }
+function feastIcon(key) { const f = MAJOR_FEASTS.find(x => x.key === key); return `<span class="ficon">${ic(FEAST_IC[key] || "star")}</span>`; }
 function feastOrder(key) { return MAJOR_FEASTS.findIndex(x => x.key === key); }
 function renderFeasts() {
   if (!feasts) { seedFeasts(); }
@@ -825,7 +1058,7 @@ function renderFeasts() {
     for (const mf of MAJOR_FEASTS) {
       const list = feasts.filter(f => f.feast === mf.key).sort((a,b) => a.year - b.year);
       if (!list.length) continue;
-      h += `<div class="month-hdr">${mf.icon} ${mf.name}</div><div class="card">`;
+      h += `<div class="month-hdr">${mf.name}</div><div class="card">`;
       for (const f of list) h += feastRow(f, false);
       h += "</div>";
     }
@@ -834,16 +1067,16 @@ function renderFeasts() {
 }
 function feastRow(f, showFeast) {
   return `<div class="row" onclick="openFeastForm('${f.id}')"><div style="display:flex;gap:10px;align-items:flex-start">
-    <span style="font-size:18px">${feastIcon(f.feast)}</span>
+    ${feastIcon(f.feast)}
     <div style="flex:1"><div class="pname" style="font-weight:500">${showFeast ? esc(feastName(f.feast)) : f.year}</div>
     <div class="psub">${esc(f.location)}</div>${f.notes?`<div class="psub" style="font-style:italic">${esc(f.notes)}</div>`:""}</div></div></div>`;
 }
 function openFeastForm(id) {
-  const f = id ? feasts.find(x => x.id === id) : null;
+  const f = id ? feasts.find(x => String(x.id) === id) : null;
   const yr = f ? f.year : new Date().getFullYear();
   showModal(`<div class="modal-hdr"><button class="mbtn" onclick="closeModal();render()">Cancel</button><h2>${f?"Edit":"Add"} feast visit</h2><button class="mbtn bold" onclick="saveFeast('${id||""}')">Save</button></div>
     <div class="fgroup">
-      <div class="frow"><label>Feast</label><select id="ff_feast">${MAJOR_FEASTS.map(mf=>`<option value="${mf.key}" ${f&&f.feast===mf.key?"selected":""}>${mf.icon} ${mf.name}</option>`).join("")}</select></div>
+      <div class="frow"><label>Feast</label><select id="ff_feast">${MAJOR_FEASTS.map(mf=>`<option value="${mf.key}" ${f&&f.feast===mf.key?"selected":""}>${mf.name}</option>`).join("")}</select></div>
       <div class="frow"><label>Year</label><input type="number" id="ff_year" min="2015" max="2035" value="${yr}"></div></div>
     <div class="fgroup">
       <div class="frow"><label>Location</label><input id="ff_loc" placeholder="Church and city" value="${f?esc(f.location):""}"></div>
@@ -854,11 +1087,13 @@ function openFeastForm(id) {
 function saveFeast(id) {
   const loc = $("#ff_loc").value.trim(); if (!loc) { alert("Location is required."); return; }
   const rec = {year:+$("#ff_year").value, feast:$("#ff_feast").value, location:loc, notes:$("#ff_notes").value.trim(), isMonkPriest:$("#ff_monk").checked};
-  if (id) { const i = feasts.findIndex(x => x.id === id); if (i >= 0) feasts[i] = {...feasts[i], ...rec}; }
-  else { rec.id = "f" + Date.now(); feasts.unshift(rec); }
+  let saved;
+  if (id) { const i = feasts.findIndex(x => String(x.id) === id); if (i >= 0) saved = feasts[i] = {...feasts[i], ...rec}; }
+  else { saved = {...rec, id:newId("f")}; feasts.unshift(saved); }
   localStorage.setItem("westsus_feasts_v1", JSON.stringify(feasts)); closeModal(); render();
+  if (saved) syncSend({action:"saveFeast", item:saved});
 }
-function delFeast(id) { if (!confirm("Delete this feast record?")) return; feasts = feasts.filter(x => x.id !== id); localStorage.setItem("westsus_feasts_v1", JSON.stringify(feasts)); closeModal(); render(); }
+function delFeast(id) { if (!confirm("Delete this feast record?")) return; feasts = feasts.filter(x => String(x.id) !== id); localStorage.setItem("westsus_feasts_v1", JSON.stringify(feasts)); closeModal(); render(); syncSend({action:"deleteFeast", id}); }
 
 /* ═══ Search tab ═══ */
 function renderSearch() {
@@ -882,19 +1117,21 @@ function searchResultsHTML() {
 function renderBanner() {
   const b = $("#banner");
   if (!syncMsg) { b.innerHTML = ""; return; }
-  const icon = {syncing:"⏳", ok:"✅", fail:"⚠️"}[syncMsg.kind];
+  const icon = ic({syncing:"clock", ok:"ok", fail:"warn"}[syncMsg.kind]);
   b.innerHTML = `<div class="banner">${icon} ${esc(syncMsg.text)}${syncMsg.kind==="fail"&&pendingRetry?' <button onclick="syncMsg={kind:\'syncing\',text:\'Retrying…\'};renderBanner();pendingRetry()">Retry</button>':""}${syncMsg.kind==="fail"?' <button style="background:var(--sep);color:var(--text)" onclick="syncMsg=null;renderBanner()">✕</button>':""}</div>`;
 }
 
 /* ═══ Init ═══ */
-document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => { tab = t.dataset.tab; render(); }));
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !loading) fetchSchedule(); });
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => { const changed = tab !== t.dataset.tab; tab = t.dataset.tab; render(); if (changed) window.scrollTo(0, 0); }));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !loading) { fetchSchedule(); fetchSynced(); refreshFcmToken(); } });
 window.addEventListener("focus", () => { if (!loading) fetchSchedule(); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 if (!feasts) seedFeasts();
 render();
 fetchSchedule();
+fetchSynced();
 fetchPriests();
+refreshFcmToken();
 </script>
 </body>
 </html>

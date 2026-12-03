@@ -1,6 +1,6 @@
 // WestSUS service worker — caches the app shell so it opens offline.
 // Schedule data itself is cached in localStorage by the app.
-const CACHE = "westsus-v5";
+const CACHE = "westsus-v9";
 const SHELL = ["./", "./index.html", "./data.js?v=3", "./firebase-config.js?v=2", "./manifest.json",
   "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 

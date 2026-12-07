@@ -1054,7 +1054,7 @@ function openDist(i) {
     const shut = _collapsed.has(en.name);
     const rank = rankOf(en.name)<0?"":"#"+(PDF_RANK[en.name]||rankOf(en.name)===999?"—":PDF_RANK[en.name]);
     const summary = shut ? ` <span class="small">· ${assignedParts.length} part${assignedParts.length===1?"":"s"}</span>` : "";
-    h += `<div class="fgroup dgroup" data-e="${e}"><div class="frow"><span class="dhandle" title="Drag to move" onpointerdown="startEntryDrag(event,${i})">≡</span><span class="assignee" style="cursor:pointer;flex:1" style="cursor:pointer" onclick="toggleEntryCollapse(${i},${e})"><span style="display:inline-block;width:14px;color:var(--sec)">${shut?"▸":"▾"}</span>${esc(entryTitle(en))} ${esc(en.name)} <span class="small">${rank}</span>${summary}</span>
+    h += `<div class="fgroup dgroup" data-e="${e}"><div class="frow"><span class="dhandle" title="Drag to move" ontouchstart="event.preventDefault()" onpointerdown="startEntryDrag(event,${i})">≡</span><span class="assignee" style="cursor:pointer;flex:1" style="cursor:pointer" onclick="toggleEntryCollapse(${i},${e})"><span style="display:inline-block;width:14px;color:var(--sec)">${shut?"▸":"▾"}</span>${esc(entryTitle(en))} ${esc(en.name)} <span class="small">${rank}</span>${summary}</span>
       <span style="display:flex;gap:2px"><button class="mbtn" style="min-width:32px" onclick="copyEntry(${i},${e})">✉︎</button><button class="mbtn danger" style="min-width:32px" onclick="removeEntry(${i},${e})">✕</button></span></div>`;
     if (!shut) {
       h += `${assignedParts.map(p => `<div class="partline"><span>${esc(p.label)}</span><span class="check" style="cursor:pointer" onclick="unassignPart(${i},${e},'${p.id}')">✕</span></div>`).join("")}
@@ -1078,6 +1078,8 @@ function openDist(i) {
 // Where the distribution screen was scrolled before a picker replaced it.
 let _distScroll = null;
 function rememberDistScroll(i) { const m = document.querySelector("#modal .modal"); if (m) _distScroll = {i, top: m.scrollTop}; }
+// iPhone Safari would take a finger on the handle as a scroll and cancel the
+// drag, so the handle's touchstart is cancelled (inline = not passive).
 // Drag a father by his ≡ handle to a new place (finger or mouse). The card
 // moves through the list as you drag; the new order is saved when you let go.
 function startEntryDrag(ev, i) {

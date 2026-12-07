@@ -103,6 +103,8 @@ main { padding:6px 12px 0; max-width:720px; margin:0 auto; }
 @keyframes sp { to { transform:rotate(360deg); } }
 .chips { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; }
 .chip { display:inline-flex; align-items:center; gap:5px; font-size:13px; padding:7px 13px; border-radius:99px; background:var(--card); cursor:pointer; border:1px solid var(--sep); color:var(--text); font-family:inherit; }
+.dhandle { touch-action:none; cursor:grab; color:var(--sec); font-size:20px; min-width:40px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; user-select:none; -webkit-user-select:none; }
+.dgroup.dragging { box-shadow:0 8px 24px rgba(30,15,10,0.3); border-color:var(--accent); opacity:0.95; }
 .chip.on { background:var(--accent); color:var(--card); border-color:var(--accent); }
 .partline { display:flex; justify-content:space-between; padding:9px 14px; font-size:13px; border-bottom:1px solid var(--sep); cursor:pointer; }
 .assignee { color:var(--accent); font-weight:600; }
@@ -1025,8 +1027,8 @@ function churchArea(churchStr) {
   for (const reg of LOCATIONS_BY_REGION) if (reg.locations.includes(key)) return reg.area;
   return null;
 }
-// Which fathers are collapsed. Keyed by name (not index) so reordering with
-// ↑/↓ doesn't shuffle the open/closed state onto the wrong person. Purely
+// Which fathers are collapsed. Keyed by name (not index) so reordering by
+// drag doesn't shuffle the open/closed state onto the wrong person. Purely
 // cosmetic, so it lives in memory rather than in the saved distribution.
 let _collapsed = new Set();
 function toggleEntryCollapse(i, e) {
@@ -1045,30 +1047,75 @@ function openDist(i) {
   let h = `<div class="modal-hdr"><button class="mbtn" onclick="closeModal();render()">Done</button><h2>${new Date(d.date+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"})}${d.region?" · "+esc(d.region):""}</h2><button class="mbtn danger" onclick="delDist(${i})">Delete</button></div>
     <div class="chips"><span class="chip" onclick="openClergyPicker(${i})">＋ Clergy</span><span class="chip" onclick="autoAssign(${i})">${ic("bolt")} Auto-assign</span><span class="chip" onclick="copyDist(${i})">${ic("copy")} Copy full text</span>${d.entries.length ? `<span class="chip" onclick="setAllCollapsed(${i},${anyOpen})">${anyOpen ? "▸ Collapse all" : "▾ Expand all"}</span>` : ""}</div>`;
   if (!d.entries.length) h += '<div class="center small">Add the clergy who are present (＋ Clergy), then auto-assign.</div>';
+  h += `<div id="dlist" data-dist="${i}">`;
   for (let e = 0; e < d.entries.length; e++) {
     const en = d.entries[e];
     const assignedParts = parts.filter(p => en.parts.includes(p.id));
     const shut = _collapsed.has(en.name);
     const rank = rankOf(en.name)<0?"":"#"+(PDF_RANK[en.name]||rankOf(en.name)===999?"—":PDF_RANK[en.name]);
     const summary = shut ? ` <span class="small">· ${assignedParts.length} part${assignedParts.length===1?"":"s"}</span>` : "";
-    h += `<div class="fgroup"><div class="frow"><span class="assignee" style="cursor:pointer" onclick="toggleEntryCollapse(${i},${e})"><span style="display:inline-block;width:14px;color:var(--sec)">${shut?"▸":"▾"}</span>${esc(entryTitle(en))} ${esc(en.name)} <span class="small">${rank}</span>${summary}</span>
-      <span style="display:flex;gap:2px"><button class="mbtn" style="min-width:32px" onclick="moveEntry(${i},${e},-1)" ${e===0?"disabled":""}>↑</button><button class="mbtn" style="min-width:32px" onclick="moveEntry(${i},${e},1)" ${e===d.entries.length-1?"disabled":""}>↓</button><button class="mbtn" style="min-width:32px" onclick="copyEntry(${i},${e})">✉︎</button><button class="mbtn danger" style="min-width:32px" onclick="removeEntry(${i},${e})">✕</button></span></div>`;
+    h += `<div class="fgroup dgroup" data-e="${e}"><div class="frow"><span class="dhandle" title="Drag to move" onpointerdown="startEntryDrag(event,${i})">≡</span><span class="assignee" style="cursor:pointer;flex:1" style="cursor:pointer" onclick="toggleEntryCollapse(${i},${e})"><span style="display:inline-block;width:14px;color:var(--sec)">${shut?"▸":"▾"}</span>${esc(entryTitle(en))} ${esc(en.name)} <span class="small">${rank}</span>${summary}</span>
+      <span style="display:flex;gap:2px"><button class="mbtn" style="min-width:32px" onclick="copyEntry(${i},${e})">✉︎</button><button class="mbtn danger" style="min-width:32px" onclick="removeEntry(${i},${e})">✕</button></span></div>`;
     if (!shut) {
       h += `${assignedParts.map(p => `<div class="partline"><span>${esc(p.label)}</span><span class="check" style="cursor:pointer" onclick="unassignPart(${i},${e},'${p.id}')">✕</span></div>`).join("")}
       <div class="frow" style="justify-content:center"><span class="chip" onclick="openPartPicker(${i},${e})">＋ Assign ${assignedParts.length?"more ":""}parts</span></div>`;
     }
     h += `</div>`;
   }
+  h += `</div>`;
   const unassigned = parts.filter(p => !assignedIds.has(p.id));
   if (d.entries.length && unassigned.length) h += `<div class="offline-note">Unassigned: ${unassigned.map(p => esc(p.label)).join(", ")}</div>`;
+  // Stay where you were: same spot after an edit here, or after coming back
+  // from the part / clergy picker.
+  const cur = document.querySelector("#modal .modal");
+  let top = 0;
+  if (cur && cur.querySelector(`#dlist[data-dist="${i}"]`)) top = cur.scrollTop;
+  else if (_distScroll && _distScroll.i === i) top = _distScroll.top;
+  _distScroll = null;
   showModal(h);
+  const box = document.querySelector("#modal .modal"); if (box) box.scrollTop = top;
+}
+// Where the distribution screen was scrolled before a picker replaced it.
+let _distScroll = null;
+function rememberDistScroll(i) { const m = document.querySelector("#modal .modal"); if (m) _distScroll = {i, top: m.scrollTop}; }
+// Drag a father by his ≡ handle to a new place (finger or mouse). The card
+// moves through the list as you drag; the new order is saved when you let go.
+function startEntryDrag(ev, i) {
+  const grp = ev.currentTarget.closest(".dgroup"), list = grp.parentElement, box = grp.closest(".modal");
+  ev.preventDefault();
+  try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (_) {}
+  let y = ev.clientY, live = true;
+  grp.classList.add("dragging");
+  const place = () => {
+    const others = [...list.children].filter(el => el !== grp);
+    const before = others.find(el => { const r = el.getBoundingClientRect(); return y < r.top + r.height / 2; });
+    if (before) { if (grp.nextElementSibling !== before) list.insertBefore(grp, before); }
+    else if (list.lastElementChild !== grp) list.appendChild(grp);
+  };
+  const tick = () => {   // scroll the sheet when the finger is near its top or bottom edge
+    if (!live) return;
+    const r = box.getBoundingClientRect();
+    if (y < r.top + 70) box.scrollTop -= 10; else if (y > r.bottom - 70) box.scrollTop += 10;
+    place(); requestAnimationFrame(tick);
+  };
+  const move = e => { y = e.clientY; place(); };
+  const end = () => {
+    live = false; grp.classList.remove("dragging");
+    window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", end); window.removeEventListener("pointercancel", end);
+    const order = [...list.children].map(el => +el.dataset.e);
+    if (order.some((k, n) => k !== n)) { const old = distributions[i].entries; distributions[i].entries = order.map(k => old[k]); saveDists(); }
+    openDist(i);
+  };
+  // Listen on the window: moving the card in the page drops pointer capture.
+  window.addEventListener("pointermove", move); window.addEventListener("pointerup", end); window.addEventListener("pointercancel", end);
+  requestAnimationFrame(tick);
 }
 function delDist(i) { if (confirm("Delete this distribution?")) { distributions.splice(i,1); saveDists(); closeModal(); render(); } }
 function removeEntry(i,e) { distributions[i].entries.splice(e,1); saveDists(); openDist(i); }
-function moveEntry(i,e,dir) { const arr = distributions[i].entries; const j = e+dir; if (j<0||j>=arr.length) return; const t = arr[e]; arr[e] = arr[j]; arr[j] = t; saveDists(); openDist(i); }
 // Parts ticked in the picker but not yet committed.
 let _partSel = [];
 function openPartPicker(i, e) {
+  rememberDistScroll(i);
   _partSel = [];
   const d = distributions[i]; const parts = buildParts(d.comm, d.water, d.date);
   const taken = new Set(d.entries.flatMap(x => x.parts));
@@ -1100,6 +1147,7 @@ function assignPart(i, e, pid) { const en = distributions[i].entries[e]; if (!en
 function unassignPart(i, e, pid) { const en = distributions[i].entries[e]; const k = en.parts.indexOf(pid); if (k >= 0) en.parts.splice(k,1); saveDists(); openDist(i); }
 let _pool = [];
 function openClergyPicker(i) {
+  rememberDistScroll(i);
   const d = distributions[i]; const have = new Set(d.entries.map(e => e.name));
   _pool = distClergyPool().filter(c => !have.has(c.name));
   const regions = [["WestSUS","All WestSUS"],["DFW","WestSUS DFW"],["HOU","WestSUS HOU"],["SA","WestSUS SA"],["TX","WestSUS TX"],["AZ","WestSUS AZ"],["OK","WestSUS OK"],["NM","WestSUS NM"],["Florida","All Florida"],["Central","All Central"]];

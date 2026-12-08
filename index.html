@@ -650,7 +650,7 @@ function setAssignFreq(id, v) {
   a.freq = v; localStorage.setItem("assignments_v1", JSON.stringify(assignments));
   render(); syncSend({action:"saveAssignment", item:{...a}});
 }
-let priestView = "list", assignMode = "priest", assignFilter = "", commOrder = "community", priestHas = "all";
+let priestView = "list", assignMode = "priest", assignFilter = "", commOrder = "community", priestHas = "all", priestArea = "all";
 const isAssignOp = op => op.action === "saveAssignment" || op.action === "deleteAssignment";
 const isFreqOp = op => op.action === "saveCommFreq";
 function applyAssignOps(list, ops) {
@@ -732,6 +732,8 @@ function renderAssignments() {
   const allLabel = {priest:"All priests", church:"All churches", community:"All communities"}[assignMode];
   h += `<select class="search" id="afilter" onchange="assignFilter=this.value;render()"><option value="">${allLabel}</option>${opts.map(([v,l]) => `<option value="${esc(v)}" ${v===assignFilter?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
   if (assignMode === "priest") h += `<div class="chips"><span class="small" style="align-self:center">Show:</span>${chip(priestHas==="all","All","priestHas='all'")}${chip(priestHas==="yes","With communities","priestHas='yes'")}${chip(priestHas==="no","Without","priestHas='no'")}</div>`;
+  if (assignMode === "priest") { const present = AREA_ORDER.filter(a => assignPriestNames().some(n => areaOfPriest(n) === a));
+    h += `<div class="chips"><span class="small" style="align-self:center">Area:</span>${chip(priestArea==="all","All","priestArea='all'")}${present.map(a => chip(priestArea===a, a === "OTHER" ? "Other" : a, `priestArea='${a}'`)).join("")}</div>`; }
   if (assignMode === "community") h += `<div class="chips"><span class="small" style="align-self:center">Order:</span>${chip(commOrder==="community","Community","commOrder='community'")}${chip(commOrder==="priest","Priest","commOrder='priest'")}</div>`;
   if (assignState === "old") h += `<div class="offline-note">Update the Apps Script to edit assignments (see DEPLOY_SCRIPT_2026-12-07-assignments.md). Showing the saved copy.</div>`;
   else if (assignState === "ok" && !sheetSync) h += `<div class="offline-note">Waiting for the Sheet connection — assignments can't be edited yet.</div>`;
@@ -740,9 +742,13 @@ function renderAssignments() {
   else h += commOrder === "community" ? assignCommByCommHTML() : assignCommByPriestHTML();
   return h;
 }
+// A priest's area: the Priests sheet Area column, else his church's area (DFW/HOU/SA/AZ/OK/NM), else OTHER.
+const AREA_ORDER = ["DFW","HOU","SA","AZ","OK","NM","OTHER"];
+function areaOfPriest(n) { const p = priests.find(x => fullName(x) === n); const a = p && (p.area || churchArea(p.church)); return AREA_ORDER.includes(a) ? a : "OTHER"; }
 function assignByPriestHTML() {
   const names = assignPriestNames().filter(n => (!assignFilter || n === assignFilter)
-    && (priestHas === "all" || (priestHas === "yes") === (commsOfPriest(n).length > 0)));
+    && (priestHas === "all" || (priestHas === "yes") === (commsOfPriest(n).length > 0))
+    && (priestArea === "all" || areaOfPriest(n) === priestArea));
   let h = '<div class="card">';
   for (const n of names) {
     const p = priests.find(x => fullName(x) === n);
@@ -751,7 +757,7 @@ function assignByPriestHTML() {
       <div class="psub">${p ? "Church: " + esc(p.church) : ""}</div>
       <div class="psub">${cs.length ? "Communities: " + cs.map(c => { const a = assignments.find(x => x.priest === n && lc(x.community) === lc(c.key)); return esc(c.name + " · " + c.sub.split(",")[0]) + (a && a.freq ? " (" + freqShort(a.freq) + ")" : ""); }).join(", ") : "No community"}</div></div>`;
   }
-  const none = {yes:"No priest has a community yet", no:"Every priest has a community"}[priestHas] || "No priests";
+  const none = priestArea !== "all" ? "No priests here" : ({yes:"No priest has a community yet", no:"Every priest has a community"}[priestHas] || "No priests");
   return h + (names.length ? "" : `<div class="row small">${none}</div>`) + "</div>";
 }
 // Churches from the Locations list, each with the priests whose home church it is.

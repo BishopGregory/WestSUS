@@ -614,7 +614,7 @@ function priestListHTML() {
     const heg = !!p.hegumen;
     const soon = nextAnniv(p.priesthood);
     const badge = soon && soon.days <= 14;
-    h += `<div class="row" onclick="openPriest('${esc(fullName(p)).replace(/'/g,"\\'")}')">
+    h += `<div class="row" onclick="openPriest(${esc(JSON.stringify(fullName(p)))})">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
         <div><div class="pname">Fr. ${esc(fullName(p))} ${heg?'<span class="ptag">Hegumen</span>':""}</div>
         <div class="psub">${esc(p.church)} · ${yearsSince(p.priesthood)} yrs</div></div>
@@ -732,7 +732,7 @@ function assignByChurchHTML() {
   for (const g of gs) {
     h += `<div class="month-hdr">${esc(g.label)}</div><div class="card">`;
     if (!g.priests.length) h += `<div class="row small">${NOPRIEST}</div>`;
-    for (const p of g.priests) h += `<div class="row" onclick="openPriest('${esc(fullName(p)).replace(/'/g,"\\'")}')"><div class="pname">Fr. ${esc(fullName(p))}</div>${g.key === "(other)" ? `<div class="psub">${esc(p.church)}</div>` : ""}</div>`;
+    for (const p of g.priests) h += `<div class="row" onclick="openPriest(${esc(JSON.stringify(fullName(p)))})"><div class="pname">Fr. ${esc(fullName(p))}</div>${g.key === "(other)" ? `<div class="psub">${esc(p.church)}</div>` : ""}</div>`;
     h += "</div>";
   }
   return h || '<div class="center">No churches</div>';
@@ -1445,7 +1445,7 @@ function searchResultsHTML() {
   const ch = allLocations().filter(l => (l.name + " " + l.city).toLowerCase().includes(q));
   const li = distributions.map((d,i) => ({d,i})).filter(({d}) => ((d.region||"") + " " + new Date(d.date+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})).toLowerCase().includes(q));
   let h = "";
-  if (pr.length) { h += `<div class="month-hdr">Priests (${pr.length})</div><div class="card">`; pr.sort((a,b)=>priestRank(a)-priestRank(b)).forEach(p => h += `<div class="row" onclick="tab='priests';render();setTimeout(()=>openPriest('${esc(fullName(p)).replace(/'/g,"\\'")}'),50)"><div class="pname">Fr. ${esc(fullName(p))}</div><div class="psub">${esc(p.church)}</div></div>`); h += "</div>"; }
+  if (pr.length) { h += `<div class="month-hdr">Priests (${pr.length})</div><div class="card">`; pr.sort((a,b)=>priestRank(a)-priestRank(b)).forEach(p => h += `<div class="row" onclick="tab='priests';render();setTimeout(()=>openPriest(${esc(JSON.stringify(fullName(p)))}),50)"><div class="pname">Fr. ${esc(fullName(p))}</div><div class="psub">${esc(p.church)}</div></div>`); h += "</div>"; }
   if (ch.length) { h += `<div class="month-hdr">Churches (${ch.length})</div><div class="card">`; ch.forEach(l => h += `<div class="row"><div class="pname" style="font-weight:500">${esc(l.name)}</div><div class="psub">${esc(l.city)}, ${esc(l.state)} · ${l.isCommunity?"Community":"Church"}</div></div>`); h += "</div>"; }
   if (li.length) { h += `<div class="month-hdr">Liturgy distributions (${li.length})</div><div class="card">`; li.forEach(({d,i}) => h += `<div class="row" onclick="tab='liturgy';render();setTimeout(()=>openDist(${i}),50)"><div class="pname">${new Date(d.date+"T12:00:00").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}</div><div class="psub">${esc(d.region||"")}</div></div>`); h += "</div>"; }
   if (!pr.length && !ch.length && !li.length) return `<div class="center">No results for “${esc(searchQ)}”</div>`;

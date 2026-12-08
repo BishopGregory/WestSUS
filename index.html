@@ -601,7 +601,9 @@ function renderPriests() {
   if (!priests.length) return priestsFetched
     ? '<div class="center">No priests loaded yet.<br><br>Set up the “Priests” tab in Google Sheets (see APPS_SCRIPT_priests.gs.txt), then reopen.</div>'
     : '<div class="center"><span class="spin"></span><br><br>Loading priests…</div>';
-  return `<input class="search" id="psearch" placeholder="Search ${priests.length} priests…" value="${esc(pQ)}" oninput="pQ=this.value;updateList('plist',priestListHTML())"><div id="plist">${priestListHTML()}</div>`;
+  const sw = `<div class="chips"><span class="chip ${priestView==="list"?"on":""}" onclick="priestView='list';render()">List</span><span class="chip ${priestView==="assign"?"on":""}" onclick="priestView='assign';render()">Assignments</span></div>`;
+  if (priestView === "assign") return sw + renderAssignments();
+  return sw + `<input class="search" id="psearch" placeholder="Search ${priests.length} priests…" value="${esc(pQ)}" oninput="pQ=this.value;updateList('plist',priestListHTML())"><div id="plist">${priestListHTML()}</div>`;
 }
 function priestListHTML() {
   const q = pQ.trim().toLowerCase();
@@ -621,6 +623,170 @@ function priestListHTML() {
   }
   return h + (f.length ? "" : '<div class="row small">No matches</div>') + "</div>";
 }
+/* ═══ Priest assignments: home church (Priests sheet) + communities served (Community Assignments tab) ═══ */
+// Each item {id, priest:"First Last", community:"Name · City"}. Cached for offline use.
+// assignState: "loading" | "ok" | "old" (deployed script has no getAssignments) | "error".
+let assignments = safeParse("assignments_v1", []);
+let assignState = "loading";
+let priestView = "list", assignMode = "priest", assignFilter = "", commOrder = "community";
+const isAssignOp = op => op.action === "saveAssignment" || op.action === "deleteAssignment";
+function applyAssignOps(list, ops) {
+  list = list.slice();
+  for (const op of ops) {
+    if (op.action === "saveAssignment") { const i = list.findIndex(x => String(x.id) === String(op.item.id)); if (i >= 0) list[i] = op.item; else list.push(op.item); }
+    else if (op.action === "deleteAssignment") list = list.filter(x => String(x.id) !== String(op.id));
+  }
+  return list;
+}
+async function fetchAssignments() {
+  const logStart = flushedLog.length;
+  try {
+    const j = await getJSON("getAssignments");
+    if (!j || !Array.isArray(j.assignments)) { assignState = "old"; }
+    else {
+      assignState = "ok";
+      assignments = applyAssignOps(j.assignments, flushedLog.slice(logStart).concat(outbox).filter(isAssignOp));
+      localStorage.setItem("assignments_v1", JSON.stringify(assignments));
+    }
+  } catch (e) { assignState = "error"; }
+  if (tab === "priests" && priestView === "assign") render();
+}
+const canEditAssign = () => assignState === "ok" && sheetSync;
+function addAssignment(priest, community) {
+  if (!priest || !community || assignments.some(a => a.priest === priest && a.community === community)) return;
+  const item = {id:newId("a"), priest, community};
+  assignments.push(item); localStorage.setItem("assignments_v1", JSON.stringify(assignments));
+  render(); syncSend({action:"saveAssignment", item});
+}
+function removeAssignment(id) {
+  assignments = assignments.filter(a => String(a.id) !== String(id)); localStorage.setItem("assignments_v1", JSON.stringify(assignments));
+  render(); syncSend({action:"deleteAssignment", id});
+}
+const commKey = l => l.name + " · " + l.city;
+const lc = s => String(s || "").trim().toLowerCase();
+function rosterSorted() { return [...priests].sort((a,b) => priestRank(a) - priestRank(b)); }
+// Every community: the Locations list, plus any name an assignment uses that the list lacks.
+function allCommunities() {
+  const list = allLocations().filter(l => l.isCommunity).map(l => ({key:commKey(l), name:l.name, sub:l.city + ", " + l.state}));
+  const have = new Set(list.map(c => lc(c.key)));
+  for (const a of assignments) if (!have.has(lc(a.community))) { have.add(lc(a.community)); list.push({key:a.community, name:a.community, sub:"not in Locations"}); }
+  return list.sort((a,b) => a.name.localeCompare(b.name) || a.sub.localeCompare(b.sub));
+}
+// Priest names used by assignments, roster first (seniority), then names not in the roster.
+function assignPriestNames() {
+  const names = rosterSorted().map(fullName), have = new Set(names);
+  for (const a of assignments) if (!have.has(a.priest)) { have.add(a.priest); names.push(a.priest); }
+  return names;
+}
+const priestsOfComm = key => assignPriestNames().filter(n => assignments.some(a => a.priest === n && lc(a.community) === lc(key)));
+const commsOfPriest = name => allCommunities().filter(c => assignments.some(a => a.priest === name && lc(a.community) === lc(c.key)));
+const pLabel = n => "Fr. " + n + (priests.some(p => fullName(p) === n) ? "" : " (not in roster)");
+const NOPRIEST = '<span style="color:var(--red);font-weight:600">No priest assigned</span>';
+let _aComms = [], _aPriests = [];
+const aCommIdx = c => { _aComms.push(c); return _aComms.length - 1; };
+const aPriestIdx = n => { _aPriests.push(n); return _aPriests.length - 1; };
+
+function renderAssignments() {
+  _aComms = []; _aPriests = [];
+  const chip = (on, label, js) => `<span class="chip ${on?"on":""}" onclick="${js};render()">${label}</span>`;
+  let h = `<div class="chips">${chip(assignMode==="priest","By priest","assignMode='priest';assignFilter=''")}${chip(assignMode==="church","By church","assignMode='church';assignFilter=''")}${chip(assignMode==="community","By community","assignMode='community';assignFilter=''")}</div>`;
+  let opts;
+  if (assignMode === "priest") opts = assignPriestNames().map(n => [n, "Fr. " + n]);
+  else if (assignMode === "church") opts = churchGroups().map(g => [g.key, g.label]);
+  else opts = allCommunities().map(c => [c.key, c.name + " · " + c.sub]);
+  const allLabel = {priest:"All priests", church:"All churches", community:"All communities"}[assignMode];
+  h += `<select class="search" id="afilter" onchange="assignFilter=this.value;render()"><option value="">${allLabel}</option>${opts.map(([v,l]) => `<option value="${esc(v)}" ${v===assignFilter?"selected":""}>${esc(l)}</option>`).join("")}</select>`;
+  if (assignMode === "community") h += `<div class="chips"><span class="small" style="align-self:center">Order:</span>${chip(commOrder==="community","Community","commOrder='community'")}${chip(commOrder==="priest","Priest","commOrder='priest'")}</div>`;
+  if (assignState === "old") h += `<div class="offline-note">Update the Apps Script to edit assignments (see DEPLOY_SCRIPT_2026-12-07-assignments.md). Showing the saved copy.</div>`;
+  else if (assignState === "ok" && !sheetSync) h += `<div class="offline-note">Waiting for the Sheet connection — assignments can't be edited yet.</div>`;
+  if (assignMode === "priest") h += assignByPriestHTML();
+  else if (assignMode === "church") h += assignByChurchHTML();
+  else h += commOrder === "community" ? assignCommByCommHTML() : assignCommByPriestHTML();
+  return h;
+}
+function assignByPriestHTML() {
+  const names = assignPriestNames().filter(n => !assignFilter || n === assignFilter);
+  let h = '<div class="card">';
+  for (const n of names) {
+    const p = priests.find(x => fullName(x) === n);
+    const cs = commsOfPriest(n);
+    h += `<div class="row arow" onclick="openPriestAssign(${aPriestIdx(n)})"><div class="pname">${esc(pLabel(n))}</div>
+      <div class="psub">${p ? "Church: " + esc(p.church) : ""}</div>
+      <div class="psub">${cs.length ? "Communities: " + cs.map(c => esc(c.name + " · " + c.sub.split(",")[0])).join(", ") : "No community"}</div></div>`;
+  }
+  return h + (names.length ? "" : '<div class="row small">No priests</div>') + "</div>";
+}
+// Churches from the Locations list, each with the priests whose home church it is.
+function churchGroups() {
+  const roster = rosterSorted();
+  const groups = allLocations().filter(l => !l.isCommunity).map(l => ({key:lc(l.name + ", " + l.city), label:l.name + " · " + l.city + ", " + l.state, sortKey:l.state + l.city + l.name, priests:[]}))
+    .sort((a,b) => a.sortKey.localeCompare(b.sortKey));
+  const byKey = new Map(groups.map(g => [g.key, g]));
+  const other = {key:"(other)", label:"Other / not in Locations", priests:[]};
+  for (const p of roster) (byKey.get(lc(p.church)) || other).priests.push(p);
+  return other.priests.length ? groups.concat(other) : groups;
+}
+function assignByChurchHTML() {
+  const gs = churchGroups().filter(g => !assignFilter || g.key === assignFilter);
+  let h = "";
+  for (const g of gs) {
+    h += `<div class="month-hdr">${esc(g.label)}</div><div class="card">`;
+    if (!g.priests.length) h += `<div class="row small">${NOPRIEST}</div>`;
+    for (const p of g.priests) h += `<div class="row" onclick="openPriest('${esc(fullName(p)).replace(/'/g,"\\'")}')"><div class="pname">Fr. ${esc(fullName(p))}</div>${g.key === "(other)" ? `<div class="psub">${esc(p.church)}</div>` : ""}</div>`;
+    h += "</div>";
+  }
+  return h || '<div class="center">No churches</div>';
+}
+function assignCommByCommHTML() {
+  const cs = allCommunities().filter(c => !assignFilter || c.key === assignFilter).map(c => ({...c, ps:priestsOfComm(c.key)}));
+  cs.sort((a,b) => (a.ps.length ? 1 : 0) - (b.ps.length ? 1 : 0));   // unserved first; stable keeps A–Z
+  let h = '<div class="card">';
+  for (const c of cs) h += `<div class="row arow" onclick="openCommAssign(${aCommIdx(c)})"><div class="pname">${esc(c.name)}</div><div class="psub">${esc(c.sub)}</div>
+    <div class="psub">${c.ps.length ? c.ps.map(n => esc(pLabel(n))).join(", ") : NOPRIEST}</div></div>`;
+  return h + (cs.length ? "" : '<div class="row small">No communities</div>') + "</div>";
+}
+function assignCommByPriestHTML() {
+  const cs = allCommunities().filter(c => !assignFilter || c.key === assignFilter);
+  const unserved = cs.filter(c => !priestsOfComm(c.key).length);
+  const commRow = c => `<div class="row arow" onclick="openCommAssign(${aCommIdx(c)})"><div class="pname" style="font-weight:500">${esc(c.name)}</div><div class="psub">${esc(c.sub)}</div></div>`;
+  let h = "";
+  if (unserved.length) h += `<div class="month-hdr" style="color:var(--red)">No priest assigned</div><div class="card">${unserved.map(commRow).join("")}</div>`;
+  for (const n of assignPriestNames()) {
+    const mine = cs.filter(c => priestsOfComm(c.key).includes(n));
+    if (mine.length) h += `<div class="month-hdr">${esc(pLabel(n))}</div><div class="card">${mine.map(commRow).join("")}</div>`;
+  }
+  return h || '<div class="center">No communities</div>';
+}
+function assignListModal(title, rowsHTML, addHTML) {
+  showModal(`<div class="modal-hdr"><span style="min-width:52px"></span><h2>${esc(title)}</h2><button class="mbtn bold" onclick="closeModal()">Done</button></div>
+    <div class="fgroup">${rowsHTML}</div>${addHTML}`);
+}
+let _aOpen = null;   // what the open assignment window is about: {comm} or {priest}
+function reopenAssign() { if (_aOpen && _aOpen.comm) showCommAssign(_aOpen.comm); else if (_aOpen) showPriestAssign(_aOpen.priest); }
+function openCommAssign(i) { const c = _aComms[i]; if (c) showCommAssign(c); }
+function openPriestAssign(i) { const n = _aPriests[i]; if (n != null) showPriestAssign(n); }
+function showCommAssign(c) {
+  _aOpen = {comm:c};
+  const mine = assignments.filter(a => lc(a.community) === lc(c.key));
+  const edit = canEditAssign();
+  const rowsH = mine.length ? mine.map(a => `<div class="frow"><span>${esc(pLabel(a.priest))}</span>${edit ? `<span class="check" style="cursor:pointer" title="Remove" onclick="removeAssignment('${esc(a.id)}');reopenAssign()">✕</span>` : ""}</div>`).join("") : `<div class="frow">${NOPRIEST}</div>`;
+  const free = rosterSorted().map(fullName).filter(n => !mine.some(a => a.priest === n));
+  const addH = edit ? `<div class="flabel">Assign a priest</div><div class="fgroup"><div class="frow"><select id="as_pick" style="text-align:left"><option value="">Choose…</option>${free.map(n => `<option value="${esc(n)}">Fr. ${esc(n)}</option>`).join("")}</select><button class="mbtn bold" id="as_add" onclick="addAssignment($('#as_pick').value, ${JSON.stringify(c.key).replace(/"/g,"&quot;")});reopenAssign()">Add</button></div></div>`
+    : `<div class="center small">${assignState === "old" ? "Update the Apps Script to edit assignments." : "Editing needs the Sheet connection."}</div>`;
+  assignListModal(c.name + " · " + c.sub.split(",")[0], rowsH, addH);
+}
+function showPriestAssign(n) {
+  _aOpen = {priest:n};
+  const mine = assignments.filter(a => a.priest === n);
+  const edit = canEditAssign();
+  const p = priests.find(x => fullName(x) === n);
+  const rowsH = (p ? `<div class="frow"><label>Church</label><span class="small">${esc(p.church)}</span></div>` : "")
+    + (mine.length ? mine.map(a => `<div class="frow"><span>${esc(a.community)}</span>${edit ? `<span class="check" style="cursor:pointer" title="Remove" onclick="removeAssignment('${esc(a.id)}');reopenAssign()">✕</span>` : ""}</div>`).join("") : '<div class="frow small">No community</div>');
+  const free = allCommunities().filter(c => !mine.some(a => lc(a.community) === lc(c.key)));
+  const addH = edit ? `<div class="flabel">Assign a community</div><div class="fgroup"><div class="frow"><select id="as_pick" style="text-align:left"><option value="">Choose…</option>${free.map(c => `<option value="${esc(c.key)}">${esc(c.name + " · " + c.sub)}</option>`).join("")}</select><button class="mbtn bold" id="as_add" onclick="addAssignment(${JSON.stringify(n).replace(/"/g,"&quot;")}, $('#as_pick').value);reopenAssign()">Add</button></div></div>`
+    : `<div class="center small">${assignState === "old" ? "Update the Apps Script to edit assignments." : "Editing needs the Sheet connection."}</div>`;
+  assignListModal(pLabel(n), rowsH, addH);
+}
 function openPriest(name) {
   const p = priests.find(x => fullName(x) === name); if (!p) return;
   const pd = pdate(p.priesthood), hd = pdate(p.hegumen);
@@ -631,6 +797,7 @@ function openPriest(name) {
     <div class="modal-hdr"><button class="mbtn" onclick="closeModal()">Close</button><h2>Fr. ${esc(name)}</h2><button class="mbtn" onclick="openPriestForm('${esc(name).replace(/'/g,"\\'")}')">Edit</button></div>
     <div class="fgroup">
       <div class="frow"><label>Church</label><span class="small">${esc(p.church)}</span></div>
+      ${(() => { const cs = assignments.filter(a => a.priest === name).map(a => a.community); return cs.length ? `<div class="frow"><label>Communities</label><span class="small" style="text-align:right">${cs.map(esc).join("<br>")}</span></div>` : ""; })()}
       ${p.phone?`<div class="frow"><label>Phone</label><a class="tel" href="tel:${esc(p.phone)}">${esc(String(p.phone).replace(/(\d{3})(\d{3})(\d{4})/, "($1) $2-$3"))}</a></div>`:""}
       <div class="frow"><label>Diocesan rank</label><span class="small">#${rank}</span></div>
     </div>
@@ -1295,7 +1462,7 @@ function renderBanner() {
 
 /* ═══ Init ═══ */
 document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => { const changed = tab !== t.dataset.tab; tab = t.dataset.tab; render(); if (changed) window.scrollTo(0, 0); }));
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !loading) { fetchSchedule(); fetchSynced(); refreshFcmToken(); } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !loading) { fetchSchedule(); fetchSynced(); fetchAssignments(); refreshFcmToken(); } });
 window.addEventListener("focus", () => { if (!loading) fetchSchedule(); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 if (!feasts) seedFeasts();
@@ -1304,6 +1471,7 @@ fetchSchedule();
 fetchSynced();
 fetchPriests();
 fetchHistory();
+fetchAssignments();
 refreshFcmToken();
 </script>
 </body>

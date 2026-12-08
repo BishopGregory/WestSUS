@@ -628,8 +628,31 @@ function priestListHTML() {
 // assignState: "loading" | "ok" | "old" (deployed script has no getAssignments) | "error".
 let assignments = safeParse("assignments_v1", []);
 let assignState = "loading";
+// Liturgies a month: each community's total [{id:community key, community, freq}], and each assignment's own `freq`.
+// freq is "1".."4", "weekly" or "" (not set).
+let commFreq = safeParse("comm_freq_v1", []);
+const FREQS = [["","Not set"],["1","1× a month"],["2","2× a month"],["3","3× a month"],["4","4× a month"],["weekly","Weekly"]];
+const freqShort = v => v === "weekly" ? "Weekly" : v ? v + "×/mo" : "";
+const freqTag = v => v ? ` <span class="ptag">${freqShort(v)}</span>` : "";
+const commFreqOf = key => (commFreq.find(f => lc(f.id) === lc(key)) || {}).freq || "";
+const qa = v => esc(JSON.stringify(v));   // a JS string literal, safe inside an onclick="…" attribute
+function freqSelect(val, onchange) {
+  return `<select class="fsel" onchange="${onchange}" style="flex:0 0 auto;text-align:right">${FREQS.map(([v,l]) => `<option value="${v}" ${v===(val||"")?"selected":""}>${l}</option>`).join("")}</select>`;
+}
+function setCommFreq(key, v) {
+  const item = {id:key, community:key, freq:v};
+  const i = commFreq.findIndex(f => lc(f.id) === lc(key)); if (i >= 0) commFreq[i] = item; else commFreq.push(item);
+  localStorage.setItem("comm_freq_v1", JSON.stringify(commFreq));
+  render(); syncSend({action:"saveCommFreq", item});
+}
+function setAssignFreq(id, v) {
+  const a = assignments.find(x => String(x.id) === String(id)); if (!a) return;
+  a.freq = v; localStorage.setItem("assignments_v1", JSON.stringify(assignments));
+  render(); syncSend({action:"saveAssignment", item:{...a}});
+}
 let priestView = "list", assignMode = "priest", assignFilter = "", commOrder = "community";
 const isAssignOp = op => op.action === "saveAssignment" || op.action === "deleteAssignment";
+const isFreqOp = op => op.action === "saveCommFreq";
 function applyAssignOps(list, ops) {
   list = list.slice();
   for (const op of ops) {
@@ -641,13 +664,19 @@ function applyAssignOps(list, ops) {
 async function fetchAssignments() {
   const logStart = flushedLog.length;
   try {
-    const j = await getJSON("getAssignments");
-    if (!j || !Array.isArray(j.assignments)) { assignState = "old"; }
-    else {
-      assignState = "ok";
-      assignments = applyAssignOps(j.assignments, flushedLog.slice(logStart).concat(outbox).filter(isAssignOp));
+    const [j, fj] = await Promise.all([getJSON("getAssignments"), getJSON("getCommFreq")]);
+    const ops = flushedLog.slice(logStart).concat(outbox);
+    if (j && Array.isArray(j.assignments)) {
+      assignments = applyAssignOps(j.assignments, ops.filter(isAssignOp));
       localStorage.setItem("assignments_v1", JSON.stringify(assignments));
     }
+    if (fj && Array.isArray(fj.commFreq)) {
+      commFreq = fj.commFreq.slice();
+      for (const op of ops.filter(isFreqOp)) { const i = commFreq.findIndex(f => lc(f.id) === lc(op.item.id)); if (i >= 0) commFreq[i] = op.item; else commFreq.push(op.item); }
+      localStorage.setItem("comm_freq_v1", JSON.stringify(commFreq));
+    }
+    // Editing needs a script that keeps both lists (an older one would drop the Frequency column).
+    assignState = (j && Array.isArray(j.assignments) && fj && Array.isArray(fj.commFreq)) ? "ok" : "old";
   } catch (e) { assignState = "error"; }
   if (tab === "priests" && priestView === "assign") render();
 }
@@ -680,6 +709,7 @@ function assignPriestNames() {
 }
 const priestsOfComm = key => assignPriestNames().filter(n => assignments.some(a => a.priest === n && lc(a.community) === lc(key)));
 const commsOfPriest = name => allCommunities().filter(c => assignments.some(a => a.priest === name && lc(a.community) === lc(c.key)));
+const priestFreqNote = (n, key) => { const a = assignments.find(x => x.priest === n && lc(x.community) === lc(key)); return a && a.freq ? " (" + freqShort(a.freq) + ")" : ""; };
 const pLabel = n => "Fr. " + n + (priests.some(p => fullName(p) === n) ? "" : " (not in roster)");
 const NOPRIEST = '<span style="color:var(--red);font-weight:600">No priest assigned</span>';
 let _aComms = [], _aPriests = [];
@@ -712,7 +742,7 @@ function assignByPriestHTML() {
     const cs = commsOfPriest(n);
     h += `<div class="row arow" onclick="openPriestAssign(${aPriestIdx(n)})"><div class="pname">${esc(pLabel(n))}</div>
       <div class="psub">${p ? "Church: " + esc(p.church) : ""}</div>
-      <div class="psub">${cs.length ? "Communities: " + cs.map(c => esc(c.name + " · " + c.sub.split(",")[0])).join(", ") : "No community"}</div></div>`;
+      <div class="psub">${cs.length ? "Communities: " + cs.map(c => { const a = assignments.find(x => x.priest === n && lc(x.community) === lc(c.key)); return esc(c.name + " · " + c.sub.split(",")[0]) + (a && a.freq ? " (" + freqShort(a.freq) + ")" : ""); }).join(", ") : "No community"}</div></div>`;
   }
   return h + (names.length ? "" : '<div class="row small">No priests</div>') + "</div>";
 }
@@ -741,25 +771,27 @@ function assignCommByCommHTML() {
   const cs = allCommunities().filter(c => !assignFilter || c.key === assignFilter).map(c => ({...c, ps:priestsOfComm(c.key)}));
   cs.sort((a,b) => (a.ps.length ? 1 : 0) - (b.ps.length ? 1 : 0));   // unserved first; stable keeps A–Z
   let h = '<div class="card">';
-  for (const c of cs) h += `<div class="row arow" onclick="openCommAssign(${aCommIdx(c)})"><div class="pname">${esc(c.name)}</div><div class="psub">${esc(c.sub)}</div>
-    <div class="psub">${c.ps.length ? c.ps.map(n => esc(pLabel(n))).join(", ") : NOPRIEST}</div></div>`;
+  for (const c of cs) h += `<div class="row arow" onclick="openCommAssign(${aCommIdx(c)})"><div class="pname">${esc(c.name)}${freqTag(commFreqOf(c.key))}</div><div class="psub">${esc(c.sub)}</div>
+    <div class="psub">${c.ps.length ? c.ps.map(n => esc(pLabel(n)) + priestFreqNote(n, c.key)).join(", ") : NOPRIEST}</div></div>`;
   return h + (cs.length ? "" : '<div class="row small">No communities</div>') + "</div>";
 }
 function assignCommByPriestHTML() {
   const cs = allCommunities().filter(c => !assignFilter || c.key === assignFilter);
   const unserved = cs.filter(c => !priestsOfComm(c.key).length);
-  const commRow = c => `<div class="row arow" onclick="openCommAssign(${aCommIdx(c)})"><div class="pname" style="font-weight:500">${esc(c.name)}</div><div class="psub">${esc(c.sub)}</div></div>`;
+  // Under a priest: the tag is his own count there; the community's total goes in the subline.
+  const commRow = (c, n) => { const own = n ? (assignments.find(x => x.priest === n && lc(x.community) === lc(c.key)) || {}).freq : commFreqOf(c.key); const tot = commFreqOf(c.key);
+    return `<div class="row arow" onclick="openCommAssign(${aCommIdx(c)})"><div class="pname" style="font-weight:500">${esc(c.name)}${freqTag(own)}</div><div class="psub">${esc(c.sub)}${n && tot ? " · community " + freqShort(tot) : ""}</div></div>`; };
   let h = "";
-  if (unserved.length) h += `<div class="month-hdr" style="color:var(--red)">No priest assigned</div><div class="card">${unserved.map(commRow).join("")}</div>`;
+  if (unserved.length) h += `<div class="month-hdr" style="color:var(--red)">No priest assigned</div><div class="card">${unserved.map(c => commRow(c, null)).join("")}</div>`;
   for (const n of assignPriestNames()) {
     const mine = cs.filter(c => priestsOfComm(c.key).includes(n));
-    if (mine.length) h += `<div class="month-hdr">${esc(pLabel(n))}</div><div class="card">${mine.map(commRow).join("")}</div>`;
+    if (mine.length) h += `<div class="month-hdr">${esc(pLabel(n))}</div><div class="card">${mine.map(c => commRow(c, n)).join("")}</div>`;
   }
   return h || '<div class="center">No communities</div>';
 }
-function assignListModal(title, rowsHTML, addHTML) {
+function assignListModal(title, rowsHTML, addHTML, topHTML) {
   showModal(`<div class="modal-hdr"><span style="min-width:52px"></span><h2>${esc(title)}</h2><button class="mbtn bold" onclick="closeModal()">Done</button></div>
-    <div class="fgroup">${rowsHTML}</div>${addHTML}`);
+    ${topHTML || ""}<div class="fgroup">${rowsHTML}</div>${addHTML}`);
 }
 let _aOpen = null;   // what the open assignment window is about: {comm} or {priest}
 function reopenAssign() { if (_aOpen && _aOpen.comm) showCommAssign(_aOpen.comm); else if (_aOpen) showPriestAssign(_aOpen.priest); }
@@ -769,11 +801,13 @@ function showCommAssign(c) {
   _aOpen = {comm:c};
   const mine = assignments.filter(a => lc(a.community) === lc(c.key));
   const edit = canEditAssign();
-  const rowsH = mine.length ? mine.map(a => `<div class="frow"><span>${esc(pLabel(a.priest))}</span>${edit ? `<span class="check" style="cursor:pointer" title="Remove" onclick="removeAssignment('${esc(a.id)}');reopenAssign()">✕</span>` : ""}</div>`).join("") : `<div class="frow">${NOPRIEST}</div>`;
+  const tot = commFreqOf(c.key);
+  const totH = `<div class="fgroup"><div class="frow"><label>Liturgies a month</label>${edit ? freqSelect(tot, `setCommFreq(${qa(c.key)}, this.value);reopenAssign()`) : `<span class="small">${tot ? freqShort(tot) : "Not set"}</span>`}</div></div><div class="flabel">Priests serving</div>`;
+  const rowsH = mine.length ? mine.map(a => `<div class="frow"><span style="flex:1">${esc(pLabel(a.priest))}</span>${edit ? freqSelect(a.freq, `setAssignFreq(${qa(a.id)}, this.value);reopenAssign()`) + `<span class="check" style="cursor:pointer" title="Remove" onclick="removeAssignment(${qa(a.id)});reopenAssign()">✕</span>` : (a.freq ? `<span class="small">${freqShort(a.freq)}</span>` : "")}</div>`).join("") : `<div class="frow">${NOPRIEST}</div>`;
   const free = rosterSorted().map(fullName).filter(n => !mine.some(a => a.priest === n));
   const addH = edit ? `<div class="flabel">Assign a priest</div><div class="fgroup"><div class="frow"><select id="as_pick" style="text-align:left"><option value="">Choose…</option>${free.map(n => `<option value="${esc(n)}">Fr. ${esc(n)}</option>`).join("")}</select><button class="mbtn bold" id="as_add" onclick="addAssignment($('#as_pick').value, ${JSON.stringify(c.key).replace(/"/g,"&quot;")});reopenAssign()">Add</button></div></div>`
     : `<div class="center small">${assignState === "old" ? "Update the Apps Script to edit assignments." : "Editing needs the Sheet connection."}</div>`;
-  assignListModal(c.name + " · " + c.sub.split(",")[0], rowsH, addH);
+  assignListModal(c.name + " · " + c.sub.split(",")[0], rowsH, addH, totH);
 }
 function showPriestAssign(n) {
   _aOpen = {priest:n};
@@ -781,7 +815,7 @@ function showPriestAssign(n) {
   const edit = canEditAssign();
   const p = priests.find(x => fullName(x) === n);
   const rowsH = (p ? `<div class="frow"><label>Church</label><span class="small">${esc(p.church)}</span></div>` : "")
-    + (mine.length ? mine.map(a => `<div class="frow"><span>${esc(a.community)}</span>${edit ? `<span class="check" style="cursor:pointer" title="Remove" onclick="removeAssignment('${esc(a.id)}');reopenAssign()">✕</span>` : ""}</div>`).join("") : '<div class="frow small">No community</div>');
+    + (mine.length ? mine.map(a => `<div class="frow"><span style="flex:1">${esc(a.community)}</span>${edit ? freqSelect(a.freq, `setAssignFreq(${qa(a.id)}, this.value);reopenAssign()`) + `<span class="check" style="cursor:pointer" title="Remove" onclick="removeAssignment(${qa(a.id)});reopenAssign()">✕</span>` : (a.freq ? `<span class="small">${freqShort(a.freq)}</span>` : "")}</div>`).join("") : '<div class="frow small">No community</div>');
   const free = allCommunities().filter(c => !mine.some(a => lc(a.community) === lc(c.key)));
   const addH = edit ? `<div class="flabel">Assign a community</div><div class="fgroup"><div class="frow"><select id="as_pick" style="text-align:left"><option value="">Choose…</option>${free.map(c => `<option value="${esc(c.key)}">${esc(c.name + " · " + c.sub)}</option>`).join("")}</select><button class="mbtn bold" id="as_add" onclick="addAssignment(${JSON.stringify(n).replace(/"/g,"&quot;")}, $('#as_pick').value);reopenAssign()">Add</button></div></div>`
     : `<div class="center small">${assignState === "old" ? "Update the Apps Script to edit assignments." : "Editing needs the Sheet connection."}</div>`;
@@ -797,7 +831,7 @@ function openPriest(name) {
     <div class="modal-hdr"><button class="mbtn" onclick="closeModal()">Close</button><h2>Fr. ${esc(name)}</h2><button class="mbtn" onclick="openPriestForm('${esc(name).replace(/'/g,"\\'")}')">Edit</button></div>
     <div class="fgroup">
       <div class="frow"><label>Church</label><span class="small">${esc(p.church)}</span></div>
-      ${(() => { const cs = assignments.filter(a => a.priest === name).map(a => a.community); return cs.length ? `<div class="frow"><label>Communities</label><span class="small" style="text-align:right">${cs.map(esc).join("<br>")}</span></div>` : ""; })()}
+      ${(() => { const cs = assignments.filter(a => a.priest === name).map(a => a.community + (a.freq ? " (" + freqShort(a.freq) + ")" : "")); return cs.length ? `<div class="frow"><label>Communities</label><span class="small" style="text-align:right">${cs.map(esc).join("<br>")}</span></div>` : ""; })()}
       ${p.phone?`<div class="frow"><label>Phone</label><a class="tel" href="tel:${esc(p.phone)}">${esc(String(p.phone).replace(/(\d{3})(\d{3})(\d{4})/, "($1) $2-$3"))}</a></div>`:""}
       <div class="frow"><label>Diocesan rank</label><span class="small">#${rank}</span></div>
     </div>

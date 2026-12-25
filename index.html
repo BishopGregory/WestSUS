@@ -6,34 +6,38 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="WestSUS">
-<meta name="theme-color" content="#f6f0e4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#16100e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#13294b" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1a30" media="(prefers-color-scheme: dark)">
 <title>WestSUS</title>
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png">
 <style>
 :root {
   --bg:#f6f0e4; --card:#fffcf6; --text:#2b1f1a; --sec:#83715f; --sep:#e9dfcd;
   --accent:#7d1d2c; --accent-soft:rgba(125,29,44,0.08); --gold:#a8823a; --gold-soft:rgba(168,130,58,0.14);
   --red:#b3261e; --green:#2f6b3a; --purple:#6d4a8c; --shadow:0 1px 2px rgba(60,35,20,0.06),0 2px 10px rgba(60,35,20,0.05);
+  --navy:#13294b; --navy2:#1c3866; --brass:#d9b76c; --onnavy:#c9d2e2;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
 }
 @media (prefers-color-scheme: dark) { :root {
   --bg:#16100e; --card:#221917; --text:#f2e9dc; --sec:#a8978a; --sep:#3a2c27;
-  --accent:#d8b46a; --accent-soft:rgba(216,180,106,0.12); --gold:#b8955a; --gold-soft:rgba(184,149,90,0.14); --wine:#4d1820;
+  --accent:#d8b46a; --accent-soft:rgba(216,180,106,0.12); --gold:#b8955a; --gold-soft:rgba(184,149,90,0.14); --wine:#4d1820; --navy:#0d1a30; --navy2:#142646;
   --red:#f08a80; --green:#8fcf98; --purple:#c3a6dd; --shadow:none;
 } }
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html { scroll-padding-top:112px; }
 body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding-bottom:calc(70px + env(safe-area-inset-bottom)); }
 svg.i { width:1em; height:1em; vertical-align:-0.15em; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
-header { position:sticky; top:0; z-index:20; background:var(--bg); padding:calc(10px + env(safe-area-inset-top)) 16px 8px; display:flex; align-items:center; justify-content:space-between; padding-left:calc(18px + env(safe-area-inset-left)); padding-right:calc(10px + env(safe-area-inset-right)); border-bottom:1px solid transparent; background-image:linear-gradient(to right, transparent, var(--gold) 15%, var(--gold) 85%, transparent); background-size:100% 1px; background-repeat:no-repeat; background-position:bottom; }
-header h1 { font-family:var(--serif); font-size:29px; margin:0; font-weight:600; letter-spacing:0.2px; color:var(--accent); }
-.hbtns { display:flex; gap:2px; }
-.hbtn { background:none; border:none; color:var(--accent); font-size:21px; cursor:pointer; min-width:42px; min-height:42px; display:flex; align-items:center; justify-content:center; border-radius:12px; }
-.hbtn:active { background:var(--accent-soft); }
-main { padding:6px 12px 0; max-width:720px; margin:0 auto; }
+header { position:sticky; top:0; z-index:20; background-color:var(--navy); padding:calc(10px + env(safe-area-inset-top)) 16px 8px; display:flex; align-items:center; justify-content:space-between; padding-left:calc(18px + env(safe-area-inset-left)); padding-right:calc(10px + env(safe-area-inset-right)); background-image:linear-gradient(to right, transparent, var(--brass) 15%, var(--brass) 85%, transparent), linear-gradient(160deg, var(--navy2), var(--navy) 70%); background-size:100% 2px, 100% 100%; background-repeat:no-repeat; background-position:bottom, top; }
+.brand { display:flex; align-items:center; gap:11px; min-width:0; }
+.brand img { width:46px; height:auto; display:block; flex-shrink:0; }
+.brand .sep { width:1px; height:26px; background:var(--brass); opacity:0.7; flex-shrink:0; }
+header h1 { font-family:var(--serif); font-size:25px; margin:0; font-weight:600; letter-spacing:0.2px; color:#fff; white-space:nowrap; }
+.hbtns { display:flex; gap:2px; min-height:42px; }
+.hbtn { background:none; border:none; color:var(--brass); font-size:21px; cursor:pointer; min-width:42px; min-height:42px; display:flex; align-items:center; justify-content:center; border-radius:12px; }
+.hbtn:active { background:rgba(255,255,255,0.12); }
+main { padding:12px 12px 0; max-width:720px; margin:0 auto; }
 .card { background:var(--card); border-radius:14px; margin-bottom:12px; overflow:hidden; box-shadow:var(--shadow); border:1px solid var(--sep); }
 .row { padding:12px 14px; border-bottom:1px solid var(--sep); cursor:pointer; }
 .row:last-child { border-bottom:none; }
@@ -64,11 +68,13 @@ main { padding:6px 12px 0; max-width:720px; margin:0 auto; }
 .today-row { box-shadow: inset 3px 0 0 var(--gold); background:var(--gold-soft); }
 .today-row .vdate { background:var(--accent); color:var(--card); }
 .unsynced { font-size:11px; color:var(--red); font-weight:600; }
-.tabbar { position:fixed; bottom:0; left:0; right:0; display:flex; background:color-mix(in srgb, var(--card) 92%, transparent); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); border-top:1px solid var(--sep); padding-bottom:env(safe-area-inset-bottom); padding-left:env(safe-area-inset-left); padding-right:env(safe-area-inset-right); z-index:30; }
-.tab { flex:1; text-align:center; padding:8px 0 6px; font-size:10px; color:var(--sec); cursor:pointer; border:none; background:none; min-height:50px; font-family:inherit; position:relative; }
-.tab .ti { font-size:23px; display:block; margin-bottom:2px; line-height:1; }
-.tab.active { color:var(--accent); font-weight:600; }
-.tab.active::before { content:""; position:absolute; top:0; left:30%; right:30%; height:2px; border-radius:0 0 2px 2px; background:var(--gold); }
+.tabbar { position:fixed; bottom:0; left:0; right:0; display:flex; background:linear-gradient(to top, var(--navy), var(--navy2)); border-top:2px solid var(--brass); padding:5px 4px calc(4px + env(safe-area-inset-bottom)); padding-left:calc(4px + env(safe-area-inset-left)); padding-right:calc(4px + env(safe-area-inset-right)); z-index:30; }
+.tab { flex:1; min-width:0; text-align:center; padding:3px 0 2px; font-size:10.5px; color:var(--onnavy); cursor:pointer; border:none; background:none; min-height:52px; font-family:var(--serif); letter-spacing:0.2px; }
+/* The open tab sits under a small arch, like a sanctuary doorway. */
+.tab .ti { font-size:23px; display:flex; align-items:center; justify-content:center; width:42px; height:32px; margin:0 auto 2px; line-height:1; border-radius:21px 21px 7px 7px; }
+.tab.active { color:var(--brass); font-weight:700; }
+.tab.active .ti { background:var(--brass); color:#13294b; }
+.tab:focus-visible, .hbtn:focus-visible { outline:2px solid var(--brass); outline-offset:-2px; }
 .banner { position:fixed; bottom:calc(76px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:var(--card); border:1px solid var(--sep); border-radius:99px; padding:8px 16px; font-size:12.5px; box-shadow:0 6px 24px rgba(40,20,10,0.22); z-index:40; display:flex; gap:8px; align-items:center; max-width:90vw; }
 .banner .i { color:var(--gold); font-size:15px; }
 .banner button { border:none; background:var(--accent); color:var(--card); border-radius:99px; padding:6px 14px; font-size:12px; font-weight:600; cursor:pointer; }
@@ -115,6 +121,23 @@ a.tel { color:var(--accent); text-decoration:none; }
 .dot { width:8px; height:8px; border-radius:99px; flex-shrink:0; display:inline-block; }
 .fold { display:flex; align-items:center; gap:10px; font-size:14.5px; color:var(--sec); }
 .foldic { color:var(--gold); font-size:20px; display:inline-flex; }
+.ftag { font-size:11px; font-weight:600; color:var(--gold); display:inline-flex; gap:4px; align-items:center; margin-top:3px; }
+.planbtn { width:100%; display:flex; align-items:center; gap:12px; text-align:left; font-family:inherit; color:var(--text); background:var(--card); border:1px solid var(--gold); border-radius:14px; padding:13px 14px; margin:0 0 12px; cursor:pointer; }
+.planbtn .i { font-size:24px; color:var(--gold); }
+.big { width:100%; min-height:48px; border:none; border-radius:12px; background:var(--accent); color:var(--card); font:600 16px inherit; font-family:inherit; cursor:pointer; margin-bottom:12px; }
+.big.alt { background:none; color:var(--accent); border:1px solid var(--sep); }
+.big:disabled { opacity:0.5; }
+.frow .x { border:none; background:none; color:var(--red); font-size:16px; min-width:36px; min-height:36px; cursor:pointer; }
+.frow input.wide, .frow select.wide { text-align:left; }
+.prow { padding:10px 12px; border-bottom:1px solid var(--sep); display:flex; gap:12px; }
+.prow .vdate { align-self:flex-start; }
+input[type=date] { color-scheme:light dark; }
+.prow:last-child { border-bottom:none; }
+.prow select { width:100%; border:none; background:none; color:var(--text); font:500 15.5px -apple-system,sans-serif; padding:5px 0; min-height:32px; text-overflow:ellipsis; }
+.prow.quiet select { color:var(--sec); font-style:italic; }
+.satadd { font-size:12px; font-family:inherit; border:1px dashed var(--purple); color:var(--purple); background:none; border-radius:99px; padding:5px 11px; min-height:32px; margin-top:6px; cursor:pointer; text-align:left; }
+.satadd.on { border-style:solid; background:rgba(109,74,140,0.12); font-weight:600; }
+@media (prefers-color-scheme: dark) { .big { color:#1a120f; } .big.alt { color:var(--accent); } }
 .ficon { color:var(--gold); font-size:19px; display:inline-flex; }
 </style>
 </head>
@@ -142,21 +165,29 @@ a.tel { color:var(--accent); text-decoration:none; }
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.5s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/></symbol>
 <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14zM5 19l8-8"/></symbol>
 <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-2 2-3 4-3 6-1-1-1.5-2-1.5-3C7.5 10 6 12.5 6 15a6 6 0 0 0 6 6z"/></symbol>
+<symbol id="i-t-schedule" viewBox="0 0 24 24"><path d="M4 20.5V11a8 8 0 0 1 16 0v9.5zM4 12.5h16"/><path d="M12 5.2v4.6M9.9 7.2h4.2M8 16h.01M12 16h.01M16 16h.01"/></symbol>
+<symbol id="i-t-priests" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M10 3h4M10 21h4M3 10v4M21 10v4"/><path d="M8.2 8.2l7.6 7.6M15.8 8.2l-7.6 7.6" stroke-width="1"/></symbol>
+<symbol id="i-t-locations" viewBox="0 0 24 24"><path d="M12 2v4M10.4 3.6h3.2M6.5 12a5.5 5.5 0 0 1 11 0M5 12h14M6 12v8.5h12V12M3 20.5h18M10 20.5v-3.5a2 2 0 0 1 4 0v3.5"/></symbol>
+<symbol id="i-t-liturgy" viewBox="0 0 24 24"><path d="M6.5 9.5h11c0 4-2 6.5-5.5 6.5S6.5 13.500 6.500 9.500zM12 16v4M8 21h8M12 2.500v4.500M10.300 4.200h3.400"/></symbol>
+<symbol id="i-t-feasts" viewBox="0 0 24 24"><path d="M12 9.500c2 2.300 3 3.800 3 5.200a3 3 0 0 1-6 0c0-1.400 1-2.900 3-5.200zM5 17.500c1.200 2.500 3.800 4 7 4s5.800-1.500 7-4M12 2v4M4.500 5l2.300 2.800M19.500 5l-2.300 2.800"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24"><circle cx="5.500" cy="18.500" r="2"/><circle cx="18.500" cy="5.500" r="2"/><path d="M7.500 18.500H15a3.250 3.250 0 0 0 0-6.500H9a3.250 3.250 0 0 1 0-6.500h7.500"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M14.500 5.500L8 12l6.500 6.500"/></symbol>
 </defs></svg>
-<header><h1 id="title">Schedule</h1><div class="hbtns" id="hbtns"></div></header>
+<header><div class="brand"><img src="logo-mark.png" alt="WestSUS" width="46" height="46"><span class="sep"></span><h1 id="title">Schedule</h1></div><div class="hbtns" id="hbtns"></div></header>
 <main id="main"></main>
 <nav class="tabbar">
-  <button class="tab active" data-tab="schedule"><span class="ti"><svg class="i"><use href="#i-cal"/></svg></span>Schedule</button>
-  <button class="tab" data-tab="priests"><span class="ti"><svg class="i"><use href="#i-cross"/></svg></span>Priests</button>
-  <button class="tab" data-tab="locations"><span class="ti"><svg class="i"><use href="#i-pin"/></svg></span>Locations</button>
-  <button class="tab" data-tab="liturgy"><span class="ti"><svg class="i"><use href="#i-book"/></svg></span>Liturgy</button>
-  <button class="tab" data-tab="feasts"><span class="ti"><svg class="i"><use href="#i-star"/></svg></span>Feasts</button>
+  <button class="tab active" data-tab="schedule"><span class="ti"><svg class="i"><use href="#i-t-schedule"/></svg></span>Schedule</button>
+  <button class="tab" data-tab="priests"><span class="ti"><svg class="i"><use href="#i-t-priests"/></svg></span>Priests</button>
+  <button class="tab" data-tab="locations"><span class="ti"><svg class="i"><use href="#i-t-locations"/></svg></span>Locations</button>
+  <button class="tab" data-tab="liturgy"><span class="ti"><svg class="i"><use href="#i-t-liturgy"/></svg></span>Liturgy</button>
+  <button class="tab" data-tab="feasts"><span class="ti"><svg class="i"><use href="#i-t-feasts"/></svg></span>Feasts</button>
   <button class="tab" data-tab="search"><span class="ti"><svg class="i"><use href="#i-search"/></svg></span>Search</button>
 </nav>
 <div id="banner"></div>
 <div id="modal"></div>
 
 <script src="data.js?v=3"></script>
+<script src="planner.js?v=1"></script>
 <script src="firebase-config.js?v=2"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-messaging-compat.js"></script>
@@ -267,6 +298,7 @@ async function fetchSchedule() {
     } else throw new Error("Schedule data looked incomplete");
   } catch (e) { fetchError = e.message || "Network error"; }
   loading = false; render();
+  if (!fetchError) { schedFresh = true; linkFeasts(); }
 }
 async function fetchPriests() {
   try {
@@ -410,7 +442,9 @@ async function fetchSynced() {
     [feasts, customLocations] = applyOps(sf, sl, flushedLog.slice(logStart).concat(outbox));
     localStorage.setItem("westsus_feasts_v1", JSON.stringify(feasts));
     localStorage.setItem("custom_locations", JSON.stringify(customLocations));
+    feastsFresh = true;
     if (tab === "feasts" || tab === "locations") render();
+    linkFeasts();
   } catch (e) { /* offline or script error: keep the saved copy */ }
   finally { syncing = false; }
 }
@@ -423,10 +457,14 @@ function syncSend(op) {
 
 /* ═══ Router ═══ */
 function render() {
-  $("#title").textContent = {schedule:"Schedule", priests:"Priests", locations:"Locations", liturgy:"Liturgy", feasts:"Feasts", search:"Search"}[tab];
+  // A background refresh must not wipe a box being typed in on the planner.
+  const ae = document.activeElement;
+  if (planOpen && tab === "schedule" && ae && ae.matches && ae.matches("#main input, #main select")) return;
+  $("#title").textContent = {schedule:planOpen ? "Plan rotation" : "Schedule", priests:"Priests", locations:"Locations", liturgy:"Liturgy", feasts:"Feasts", search:"Search"}[tab];
   document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === tab));
   const hb = $("#hbtns");
-  if (tab === "schedule") hb.innerHTML = `<button class="hbtn" title="Add visit" onclick="openAdd()">${ic("plus")}</button><button class="hbtn" title="Export to calendar" onclick="exportICS()">${ic("export")}</button><button class="hbtn" title="Unscheduled" onclick="openUnscheduled()">${ic("list")}</button><button class="hbtn" title="Refresh" onclick="fetchSchedule()">${ic("refresh")}</button>`;
+  if (tab === "schedule" && planOpen) hb.innerHTML = `<button class="hbtn" title="Back to the schedule" onclick="closePlanner()">${ic("back")}</button>`;
+  else if (tab === "schedule") hb.innerHTML = `<button class="hbtn" title="Add visit" onclick="openAdd()">${ic("plus")}</button><button class="hbtn" title="Export to calendar" onclick="exportICS()">${ic("export")}</button><button class="hbtn" title="Unscheduled" onclick="openUnscheduled()">${ic("list")}</button><button class="hbtn" title="Refresh" onclick="fetchSchedule()">${ic("refresh")}</button>`;
   else if (tab === "liturgy") hb.innerHTML = `<button class="hbtn" title="New distribution" onclick="openNewDist()">${ic("plus")}</button>`;
   else if (tab === "feasts") hb.innerHTML = `<button class="hbtn" title="Add feast record" onclick="openFeastForm(null)">${ic("plus")}</button>`;
   else if (tab === "locations") hb.innerHTML = `<button class="hbtn" title="Add location" onclick="openLocationForm()">${ic("plus")}</button>`;
@@ -435,7 +473,7 @@ function render() {
     : `<button class="hbtn" title="Add priest" onclick="openAddPriest()">${ic("plus")}</button><button class="hbtn" title="Enable anniversary notifications" onclick="enableNotifications()">${ic("belloff")}</button>`;
   else hb.innerHTML = "";
   const m = $("#main");
-  if (tab === "schedule") m.innerHTML = renderSchedule();
+  if (tab === "schedule") m.innerHTML = planOpen ? renderPlanner() : schedSwitch() + (schedView === "proposed" ? renderProposed() : renderSchedule());
   else if (tab === "priests") m.innerHTML = renderPriests();
   else if (tab === "locations") m.innerHTML = renderLocations();
   else if (tab === "liturgy") m.innerHTML = renderLiturgy();
@@ -443,7 +481,7 @@ function render() {
   else if (tab === "search") m.innerHTML = renderSearch();
   // Open the Schedule at the next upcoming visit — once per page load, and only
   // if the user has not scrolled yet, so a later refresh never moves the page.
-  if (tab === "schedule" && !scrolledToNext && (showDone || !document.querySelector(".fold"))) {
+  if (tab === "schedule" && !planOpen && schedView === "current" && !scrolledToNext && (showDone || !document.querySelector(".fold"))) {
     const nx = document.getElementById("next-up");
     if (nx) { scrolledToNext = true; if (window.scrollY === 0) nx.scrollIntoView({block:"start"}); }
   }
@@ -463,14 +501,17 @@ function renderSchedule() {
   if (nextIdx > 0) { foldEnd = nextIdx; for (let k = nextIdx - 1; k >= 0; k--) if (rowKind(live[k]) === "month") { foldEnd = k; break; } }
   const doneCount = live.slice(0, foldEnd).filter(r => rowKind(r) === "visit").length;
   if (foldEnd > 0 && doneCount) h += `<div class="card"><div class="row fold" onclick="showDone=!showDone;render()"><span class="foldic">${ic("ok")}</span><span style="flex:1">${doneCount} completed visit${doneCount===1?"":"s"}</span><span class="small">${showDone?"Hide":"Show"}</span></div></div>`;
-  let idx = -1;
+  let idx = -1, hdrYM = 0;   // hdrYM: month of the last heading, as year*12+month
   const openCard = () => { if (!cardOpen) { h += '<div class="card">'; cardOpen = true; } };
   const closeCard = () => { if (cardOpen) { h += '</div>'; cardOpen = false; } };
   for (const r of live) {
     idx++;
     if (!showDone && doneCount && idx < foldEnd) continue;
     const kind = rowKind(r);
-    if (kind === "month") { closeCard(); h += `<div class="month-hdr">${esc(r.communityVisit || r.satDate)}</div>`; continue; }
+    if (kind === "month") { closeCard(); const hm = parseSheetDate(String(r.communityVisit || r.satDate).replace(/^([A-Za-z]+) (\d{4}).*$/, "$1 1, $2")); hdrYM = hm ? hm.getFullYear() * 12 + hm.getMonth() : 0; h += `<div class="month-hdr">${esc(r.communityVisit || r.satDate)}</div>`; continue; }
+    // Months the sheet has no heading row for get one here.
+    const rd = parseSheetDate(r.sunDate), rym = rd ? rd.getFullYear() * 12 + rd.getMonth() : 0;
+    if (hdrYM && rym > hdrYM) { closeCard(); hdrYM = rym; h += `<div class="month-hdr">${rd.toLocaleDateString("en-US", {month:"long", year:"numeric"})}</div>`; }
     openCard();
     if (kind === "unavail") {
       // Dated rows are real schedule rows, so they stay editable (tap to change
@@ -479,8 +520,8 @@ function renderSchedule() {
       h += `<div class="special unavail"${ud ? ` onclick="openEdit(${r.sheetRow})" style="cursor:pointer"` : ""}>✕ ${ud ? esc(r.sunDate) + " · " : ""}${esc(r.churchVisit)}${r.notes ? " — " + esc(r.notes) : ""}${unsyncedRows.has(r.sheetRow) ? ' <span class="unsynced">' + ic("warn") + ' not saved</span>' : ""}</div>`;
       continue;
     }
-    if (kind === "open") { h += `<div class="special open">◌ ${esc(r.churchVisit)} — open</div>`; continue; }
-    if (kind === "tentative") { h += `<div class="special tentative">? ${esc(r.churchVisit)} — ${esc(r.notes)}</div>`; continue; }
+    if (kind === "open") { h += `<div class="special open"${rd ? ` onclick="openEdit(${r.sheetRow})" style="cursor:pointer"` : ""}>◌ ${rd ? esc(r.sunDate) + " · " : ""}${esc(r.churchVisit)} — open</div>`; continue; }
+    if (kind === "tentative") { h += `<div class="special tentative"${rd ? ` onclick="openEdit(${r.sheetRow})" style="cursor:pointer"` : ""}>? ${rd ? esc(r.sunDate) + " · " : ""}${esc(r.churchVisit)} — ${rd ? "tentative" + (r.notes ? ", " + esc(r.notes) : "") : esc(r.notes)}</div>`; continue; }
     const done = isDone(r), tdy = isToday(r);
     const col = AREA_COLORS[done ? "DONE" : (r.area in AREA_COLORS ? r.area : "OTHER")] || AREA_COLORS.OTHER;
     const gd = gapDays(r.previousVisit);
@@ -490,7 +531,7 @@ function renderSchedule() {
       <div class="vrow">
         ${dateBlock(r.sunDate)}
         <div class="vmain"><div class="vchurch">${esc(r.churchVisit)}${unsyncedRows.has(r.sheetRow)?' <span class="unsynced">' + ic("warn") + ' not saved</span>':""}</div>
-          ${!done && r.previousVisit ? `<div class="vprev ${gd>400?"gap":""}">↺ ${esc(r.previousVisit)}</div>`:""}
+          ${feastTag(isoLocal(rd))}${!done && r.previousVisit ? `<div class="vprev ${gd>400?"gap":""}">↺ ${esc(r.previousVisit)}</div>`:""}
           ${!done && r.notes ? `<div class="vnotes">${esc(r.notes)}</div>`:""}</div>
         ${!done && r.area ? `<span class="badge" style="--bb:${col.bg};--bf:${col.fg}">${esc(r.area)}</span>`:""}
       </div></div>`;
@@ -1142,7 +1183,8 @@ function visitForm(r) {
   if (!sat && sun) sat = new Date(sun.getTime() - 24*60*60*1000);
   const isUn = !!r && r.area === "UNAVAIL";
   return `<div class="flabel">Sunday visit</div><div class="fgroup">
-      <div class="frow"><label>Date</label><input type="date" id="f_sun" value="${isoLocal(sun)}" onchange="autoArea();syncSatDate()"></div>
+      <div class="frow"><label>Date</label><input type="date" id="f_sun" value="${isoLocal(sun)}" onchange="autoArea();syncSatDate();$('#f_feast').innerHTML=feastTag(this.value)"></div>
+      <div id="f_feast" style="padding:0 14px">${feastTag(isoLocal(sun))}</div>
       <div class="frow" id="row_church"><label>Church</label><select id="f_church" onchange="autoArea()"><option value="">Choose…</option>${churchOptions(isUn?"":(r?r.churchVisit:""))}</select></div>
       <div class="frow" id="row_area"><label>Area</label><select id="f_area">${areaOptions(isUn?"DFW":(r?r.area:"DFW"))}</select></div></div>
     <div class="flabel">Availability</div><div class="fgroup">
@@ -1209,6 +1251,334 @@ function openUnscheduled() {
     <div class="flabel">Churches</div><div class="fgroup">${unscheduled.churches.map(item).join("")||'<div class="frow small">—</div>'}</div>
     <div class="flabel">Communities</div><div class="fgroup">${unscheduled.communities.map(item).join("")||'<div class="frow small">—</div>'}</div>
     <div class="center small">Red = not yet scheduled this rotation</div>`);
+}
+
+/* ═══ Rotation planner (questions → draft → save) ═══ */
+// Kept on this device until the draft is saved, so closing the app loses nothing.
+let planOpen = false, planSaving = false, planMsg = "", scriptVersion = null;
+let plan = safeParse("rotation_plan_v1", null);
+const AREA_NAMES = {DFW:"Dallas–Fort Worth", HOU:"Houston", SA:"San Antonio", AZ:"Arizona", OK:"Oklahoma", NM:"New Mexico"};
+let schedView = "current";   // "current" = on the schedule, "proposed" = the draft
+// The proposal is also kept in the sheet's own "Proposed Rotation" tab, so every
+// device shows it. It never touches the schedule. An older script: this device only.
+// Every write names the copy it is based on; the sheet refuses it if a newer one is there.
+let proposalSync = false, planTimer = null, planSyncing = false, planSyncAgain = false;
+const planBody = p => JSON.stringify({...p, updated:""});
+if (plan && plan.updated === undefined) { plan.updated = new Date().toISOString(); localStorage.setItem("rotation_plan_v1", JSON.stringify(plan)); }   // made before sharing existed
+let planSaved = plan ? planBody(plan) : "";
+const keepText = k => ({get:() => localStorage.getItem(k) || "", set:v => v ? localStorage.setItem(k, v) : localStorage.removeItem(k)});
+const planShared = keepText("plan_shared");     // "updated" of the copy last agreed with the sheet
+const planGone = keepText("plan_gone");         // the shared copy this device saved or discarded, still to be removed from the sheet
+function dropPlan() { plan = null; planSaved = ""; planOpen = false; localStorage.removeItem("rotation_plan_v1"); }
+function savePlanState() {
+  clearTimeout(planTimer);
+  if (!plan) {
+    localStorage.removeItem("rotation_plan_v1"); planSaved = "";
+    if (planShared.get()) planGone.set(planShared.get());
+    planShared.set(""); syncProposal(); return;
+  }
+  const body = planBody(plan);
+  if (planSaved && body !== planSaved) plan.updated = new Date().toISOString();
+  planSaved = body;
+  localStorage.setItem("rotation_plan_v1", JSON.stringify(plan));
+  if (plan.updated && plan.updated !== planShared.get()) planTimer = setTimeout(syncProposal, 1500);
+}
+// Bring this device and the sheet into step. Returns false if the sheet could not be reached.
+async function syncProposal() {
+  if (planSaving) return true;
+  if (planSyncing) { planSyncAgain = true; return true; }
+  planSyncing = true;
+  try {
+    const j = await getJSON("getProposal");
+    if (!j || !Array.isArray(j.proposal)) return true;                 // older script: this device only
+    proposalSync = true;
+    let r = j.proposal.find(x => x.id === "next");
+    if (planGone.get()) {
+      if (r && r.updated === planGone.get()) { await postJSON({action:"deleteProposal", id:"next", base:r.updated}); r = null; }
+      planGone.set("");
+    }
+    if (planSaving) return true;
+    const base = planShared.get(), edited = !!(plan && plan.updated && plan.updated !== base);
+    if (r && plan && plan.updated === r.updated) { planShared.set(r.updated); return true; }
+    if (!r && !plan) { planShared.set(""); return true; }
+    if (!r && !edited) { if (base) { dropPlan(); planShared.set(""); if (tab === "schedule") render(); } return true; }   // saved or discarded elsewhere
+    if (!r && base && !confirm("The proposed rotation was saved or discarded on another device. Keep the copy you changed on this one?")) { dropPlan(); planShared.set(""); if (tab === "schedule") render(); return true; }
+    if (r && edited && r.updated !== base && confirm("A different proposed rotation was saved from another device (" + new Date(r.updated).toLocaleString([], {month:"short", day:"numeric", hour:"numeric", minute:"2-digit"}) + "). Use it? Cancel keeps the one on this device.") || r && !edited) {
+      const p = JSON.parse(r.data); if (!p || !p.start) return true;
+      plan = p; plan.updated = r.updated; planSaved = planBody(plan); planShared.set(r.updated);
+      localStorage.setItem("rotation_plan_v1", JSON.stringify(plan));
+      if (tab === "schedule") render();
+      return true;
+    }
+    // Ours goes up, on top of exactly the copy just read.
+    const sent = plan.updated;
+    await postJSON({action:"saveProposal", base:r ? r.updated : "", item:{id:"next", updated:sent, data:JSON.stringify(plan)}});
+    if (plan) planShared.set(sent); else planGone.set(sent);           // discarded while it was being sent: remove it
+    return true;
+  } catch (e) {
+    if (e.message === "newer proposal") planSyncAgain = true;           // someone else saved in between: compare again
+    return false;                                                      // offline: this device's copy stays, and is sent next time
+  } finally {
+    planSyncing = false;
+    if (planSyncAgain) { planSyncAgain = false; clearTimeout(planTimer); planTimer = setTimeout(syncProposal, 1500); }
+  }
+}
+function schedSwitch() {
+  const c = (k, t) => `<button class="chip ${schedView === k ? "on" : ""}" aria-pressed="${schedView === k}" onclick="schedView='${k}';planMsg='';render();window.scrollTo(0,0)">${t}</button>`;
+  return `<div class="chips">${c("current", "On the schedule")}${c("proposed", "Proposed next round")}</div>`;
+}
+// Read-only view of the draft, with away dates already on the schedule shown in place.
+function renderProposed() {
+  if (!plan || !plan.draft) return planButton() + `<div class="center small">${plan ? "Your answers are kept. Finish them to see the proposed round." : "No round is proposed yet."}</div>`;
+  const items = plan.draft.items, end = items.length ? items[items.length - 1].iso : plan.start, have = datedRows();
+  const there = rows.filter(r => { const d = parseSheetDate(r.sunDate); return d && !pendingDeleteRows.has(r.sheetRow) && isoLocal(d) >= plan.start && isoLocal(d) <= end && !items.some(i => i.iso === isoLocal(d)); })
+    .map(r => ({iso:isoLocal(parseSheetDate(r.sunDate)), church:r.churchVisit, type:rowKind(r) === "visit" ? "visit" : "away", area:r.area, there:true}));
+  const all = [...items, ...there].sort((a, b) => a.iso.localeCompare(b.iso)), clash = items.filter(i => have[i.iso] !== undefined && sheetText(have[i.iso]) !== sheetText(i.church));
+  let h = planMsg ? `<div class="offline-note">${ic("warn")} <span>${esc(planMsg)}</span></div>` : "";
+  h += `<div class="offline-note">${ic("clock")} <span><b>Proposed only.</b> Not on the schedule or the calendar until you save it.</span></div>`;
+  clash.forEach(i => { h += `<div class="offline-note">${ic("warn")} <span>${longDate(i.iso)} now has ${esc(have[i.iso])} on the schedule. Tap Edit, then Change my answers, to plan around it.</span></div>`; });
+  h += `<div class="small" style="padding:0 6px 4px">${items.filter(i => i.type === "visit").length} visits, ${longDate(items[0] ? items[0].iso : plan.start)} to ${longDate(end)}</div>`;
+  let ym = "";
+  for (const i of all) {
+    const d = pdate(i.iso), m = i.iso.slice(0, 7);
+    if (m !== ym) { h += (ym ? "</div>" : "") + `<div class="month-hdr">${d.toLocaleDateString("en-US", {month:"long", year:"numeric"})}</div><div class="card">`; ym = m; }
+    if (i.type !== "visit") { h += `<div class="special ${i.type === "buffer" ? "open" : i.area === "TENTATIVE" ? "tentative" : "unavail"}">${i.type === "buffer" ? "◌" : i.area === "TENTATIVE" ? "?" : "✕"} ${esc(fmtSheetDate(d))} · ${esc(i.church)}</div>`; continue; }
+    const col = AREA_COLORS[i.area] || AREA_COLORS.OTHER, f = Planner.feastOn(i.iso), why = i.why && i.why !== "your choice" && i.why !== "your city choice" && !(f && i.why === feastName(f.key)) ? i.why : "";
+    h += `<div class="row" style="cursor:default">${i.sat && i.sat.on ? `<div class="satrow">Sat ${esc(fmtSheetDate(pdate(Planner.addDays(i.iso, -1))))} · ${esc(i.sat.community)}</div>` : ""}<div class="vrow">${dateBlock(fmtSheetDate(d))}
+      <div class="vmain"><div class="vchurch">${esc(i.church)}</div>${feastTag(i.iso)}${i.last ? `<div class="vprev">↺ ${esc(fmtSheetDate(pdate(i.last)))}</div>` : ""}${why ? `<div class="vnotes">${esc(why)}</div>` : ""}${i.there ? '<div class="vnotes">already on the schedule</div>' : ""}</div>
+      <span class="badge" style="--bb:${col.bg};--bf:${col.fg}">${esc(i.area)}</span></div></div>`;
+  }
+  return h + (ym ? "</div>" : "") + `<button class="big alt" onclick="openPlanner()">Edit the proposal</button><button class="big" ${planSaving ? "disabled" : ""} onclick="savePlan()">Save to schedule</button>`;
+}
+function planButton() {
+  const d = plan && plan.draft;
+  return `<button class="planbtn" onclick="openPlanner()">${ic("route")}<span><span class="pname">${d ? "Edit the proposal" : "Plan the next rotation"}</span><span class="psub" style="display:block">${d ? "Not on the schedule yet" : "A few questions, then a draft to approve"}</span></span></button>`;
+}
+function datedRows() { const o = {}; rows.forEach(r => { const d = parseSheetDate(r.sunDate); if (d && !pendingDeleteRows.has(r.sheetRow)) o[isoLocal(d)] = r.churchVisit || "Open"; }); return o; }
+function newPlan() {
+  // The first Sunday with nothing on the schedule; away dates further ahead do not push it back.
+  const have = datedRows(); let s = isoLocal(nextSunday());
+  while (have[s] !== undefined) s = Planner.addDays(s, 7);
+  return {start:s, buffers:1, near:true, sats:true, awayNone:false, away:[], pins:[], feasts:{}, draft:null, updated:""};
+}
+function openPlanner() {
+  if (!rows.length) { alert("The schedule has not loaded yet."); return; }
+  if (!plan) { plan = newPlan(); planSaved = planBody(plan); }
+  if (!plan.draft) tidyPlanDates();
+  planOpen = true; planMsg = ""; render(); window.scrollTo(0, 0);
+  getJSON("version").then(j => { scriptVersion = (j && j.version) || ""; if (planOpen) render(); }).catch(() => {});
+}
+function closePlanner() { if (planSaving) return; planOpen = false; render(); window.scrollTo(0, 0); }
+// Every location with its area and last visit before the rotation starts.
+function planLocations(community) {
+  const vis = visitRows(), dated = datedRows(), seen = new Set();
+  return allLocations().filter(l => !!l.isCommunity === community).map(l => {
+    const disp = l.name + " · " + l.city, reg = LOCATIONS_BY_REGION.find(r => r.locations.includes(disp));
+    return {name:l.name, city:l.city, disp, area:reg ? reg.area : "OTHER", last:Planner.lastVisit(l, vis, dated, visitHistory, plan.start)};
+  }).filter(l => !seen.has(l.disp) && seen.add(l.disp));
+}
+function planTaken() { const o = {}; Object.entries(datedRows()).forEach(([i, c]) => { if (i >= plan.start) o[i] = c; }); return o; }
+// The feasts inside the rotation, each with his choice or the best suggestion.
+function planFeasts(churches) {
+  const taken = planTaken(), base = Planner.build({start:plan.start, churches, taken, buffers:plan.buffers, near:false, away:plan.away});
+  const end = base.items.length ? base.items[base.items.length - 1].iso : plan.start;
+  const used = new Set([...plan.pins.map(p => p.church), ...Object.values(plan.feasts).map(f => f.church)].filter(Boolean));
+  return Planner.feastsBetween(plan.start, end).filter(f => taken[f.iso] === undefined && !plan.away.some(a => a.iso === f.iso) && !plan.pins.some(p => p.iso === f.iso && (p.church || p.area || p.other))).map(f => {
+    const id = f.key + "-" + f.year, list = Planner.feastSuggestions(f.key, churches, feasts || []);
+    let pick = plan.feasts[id];
+    if (!pick) { const s = list.find(l => !used.has(l.disp)) || list[0]; pick = {church:s ? s.disp : ""}; used.add(pick.church); }
+    return {...f, id, list, pick};
+  });
+}
+const longDate = iso => new Date(iso + "T12:00:00").toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric", year:"numeric"});
+function lastText(d) { return d ? "last " + fmtSheetDate(pdate(d)) : "no visit on record"; }
+
+function renderPlanner() { return plan.draft ? renderDraft() : renderQuestions(); }
+function renderQuestions() {
+  const churches = planLocations(false), fs = planFeasts(churches);
+  const opt = (v, t, sel) => `<option value="${esc(v)}" ${v === sel ? "selected" : ""}>${esc(t)}</option>`;
+  const pinVal = p => p.church ? "c:" + p.church : p.area ? "a:" + p.area : p.other != null ? "o" : "";
+  const areas = [...new Set(churches.map(c => c.area))].filter(a => AREA_NAMES[a]);
+  let h = "";
+  if (planMsg) h += `<div class="offline-note">${ic("warn")} ${esc(planMsg)}</div>`;
+  const known = rows.filter(r => ["UNAVAIL", "TENTATIVE"].includes(r.area) && isoLocal(parseSheetDate(r.sunDate)) >= plan.start && !pendingDeleteRows.has(r.sheetRow));
+  h += `<div class="flabel">When does it start?</div><div class="fgroup">
+    <div class="frow"><label for="pl_start">First Sunday</label><input type="date" id="pl_start" value="${plan.start}" onchange="planDate(this,plan,'start')" onblur="planDateLeft()"></div></div>
+  <div class="flabel">Which Sundays are you unavailable?</div><div class="fgroup">${known.map(r => `<div class="frow"><span>${longDate(isoLocal(parseSheetDate(r.sunDate)))}</span><span class="small">${esc(r.churchVisit)} · ${r.area === "TENTATIVE" ? "tentative" : "on the schedule"}</span></div>`).join("")}${plan.away.map((a, i) => `<div class="frow" style="flex-wrap:wrap">
+      <input type="date" aria-label="Away date" style="flex:1 0 138px" class="wide" value="${a.iso}" onchange="planDate(this,plan.away[${i}],'iso')" onblur="planDateLeft()">
+      <label class="small" style="display:flex;align-items:center;gap:6px;min-height:36px"><input type="checkbox" aria-label="Not sure yet" ${a.maybe ? "checked" : ""} onchange="plan.away[${i}].maybe=this.checked;savePlanState()">maybe</label><button class="x" aria-label="Remove" onclick="plan.away.splice(${i},1);planChanged()">✕</button>
+      <input class="wide" style="flex:1 0 100%" aria-label="Where or why" placeholder="Where / why" value="${esc(a.label)}" oninput="plan.away[${i}].label=this.value;savePlanState()"></div>`).join("")}
+    <div class="frow"><button class="mbtn" onclick="plan.away.push({iso:'',label:''});planChanged()">${ic("plus")} Add an unavailable Sunday</button></div>
+    ${plan.away.length ? "" : `<div class="frow"><label for="pl_none">${known.length ? "No others" : "None that I know of"}</label><input type="checkbox" id="pl_none" ${plan.awayNone ? "checked" : ""} onchange="plan.awayNone=this.checked;planChanged()"></div>`}</div>
+  <div class="flabel">Sundays you must be somewhere</div><div class="fgroup">${plan.pins.map((p, i) => `<div class="frow" style="flex-wrap:wrap">
+      <input type="date" aria-label="Fixed date" style="flex:0 0 138px" class="wide" value="${p.iso}" onchange="planDate(this,plan.pins[${i}],'iso')" onblur="planDateLeft()">
+      <select class="wide" aria-label="City or church" onchange="setPin(${i},this.value)"><option value="">City or church…</option>
+        <optgroup label="Any church in">${areas.map(a => opt("a:" + a, AREA_NAMES[a], pinVal(p))).join("")}</optgroup>
+        <optgroup label="Church">${churches.slice().sort((a, b) => a.city.localeCompare(b.city)).map(c => opt("c:" + c.disp, c.city + " — " + c.name, pinVal(p))).join("")}</optgroup>${opt("o", "Another place…", pinVal(p))}</select>
+      <button class="x" aria-label="Remove" onclick="plan.pins.splice(${i},1);planChanged()">✕</button>
+      ${p.other != null ? `<input class="wide" style="flex:1 0 100%" aria-label="Place" placeholder="Place, e.g. Abbey" value="${esc(p.other)}" oninput="plan.pins[${i}].other=this.value;savePlanState()">` : ""}
+      ${p.satBusy ? `<div class="small" style="flex:1 0 100%">Event on Sat, ${Planner.short(Planner.addDays(p.iso, -1))}; that Saturday stays free</div>` : ""}
+      <input class="wide" style="flex:1 0 100%" aria-label="Reason" placeholder="Reason, e.g. wedding (optional)" value="${esc(p.note || "")}" oninput="plan.pins[${i}].note=this.value;savePlanState()"></div>`).join("")}
+    <div class="frow"><button class="mbtn" onclick="plan.pins.push({iso:''});planChanged()">${ic("plus")} Add a fixed Sunday or event</button></div></div>
+    <div class="small" style="padding:0 14px 14px;margin-top:-6px">For a Saturday event, enter the Saturday: it stays free of a community, and the city applies to the Sunday after it.</div>`;
+  if (fs.length) h += `<div class="flabel">Feasts in this rotation</div><div class="fgroup">${fs.map(f => {
+      const top = f.list.filter(l => l.never), rest = f.list.filter(l => !l.never), v = f.pick.other != null ? "o" : f.pick.skip ? "s" : f.pick.church;
+      return `<div class="frow" style="display:block"><div class="ftag" style="font-size:13px">${ic(FEAST_IC[f.key])} ${esc(feastName(f.key))} · ${longDate(f.iso)}</div>
+        <select class="wide" style="width:100%;margin-top:6px;min-height:32px" aria-label="${esc(feastName(f.key))}" onchange="setFeastPick('${f.id}',this.value)">
+        <optgroup label="Not yet had this feast with you">${top.map(l => opt(l.disp, l.disp, v)).join("")}</optgroup>
+        <optgroup label="Had it before">${rest.map(l => opt(l.disp, `${l.disp} (${l.lastFeast})`, v)).join("")}</optgroup>
+        ${opt("o", "Another place…", v)}${opt("s", "No special choice", v)}</select>
+        ${f.pick.other != null ? `<input class="wide" style="width:100%;margin-top:6px" aria-label="Feast place" placeholder="Place, e.g. Abbey" value="${esc(f.pick.other)}" oninput="plan.feasts['${f.id}'].other=this.value;savePlanState()">` : ""}</div>`; }).join("")}</div>`;
+  h += `<div class="flabel">Preferences</div><div class="fgroup">
+    <div class="frow"><label for="pl_buf">Buffer Sundays left free</label><select id="pl_buf" onchange="plan.buffers=+this.value;planChanged()">${[0,1,2,3,4,5,6,7,8].map(n => `<option ${n === plan.buffers ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+    <div class="frow"><label for="pl_near">Houston near the Vine,<br>Dallas near Dallas Wednesday</label><input type="checkbox" id="pl_near" ${plan.near ? "checked" : ""} onchange="plan.near=this.checked;savePlanState()"></div>
+    <div class="frow"><label for="pl_sats">Suggest Saturday communities</label><input type="checkbox" id="pl_sats" ${plan.sats ? "checked" : ""} onchange="plan.sats=this.checked;savePlanState()"></div></div>
+    <button class="big" onclick="makeDraft()">Show the draft</button>
+    <div class="center small" style="padding:0 20px 20px">${churches.length} churches, each once, longest wait first. Nothing is saved to the schedule yet.</div>`;
+  return h;
+}
+function planChanged() { savePlanState(); if (document.activeElement) document.activeElement.blur(); render(); }
+// Date boxes: a phone's picker can report several dates while it is open, so the
+// choice is only stored then, and tidied up (moved to a Sunday) once the box is left.
+function planDate(el, item, key) { if (el.value !== item[key]) { item[key] = el.value; if (key === "iso") item.satBusy = false; savePlanState(); } }
+const okDate = d => /^20[2-9]\d-/.test(d || "");
+// Text as the sheet gives it back: no double quotes, no stray spaces.
+const sheetText = t => String(t || "").replace(/"/g, "").replace(/\s+/g, " ").trim();
+let tidyMsg = "";
+function tidyPlanDates() {
+  if (!plan) return;
+  const toSunday = d => { while (Planner.dow(d) !== 0) d = Planner.addDays(d, 1); return d; };
+  if (planMsg === tidyMsg) planMsg = "";      // clear only this step's own message
+  const before = planMsg;
+  if (!okDate(plan.start)) plan.start = newPlan().start;
+  else if (Planner.dow(plan.start) !== 0) { plan.start = toSunday(plan.start); planMsg = "The start was moved to the next Sunday, " + longDate(plan.start) + "."; }
+  for (const x of [...plan.away, ...plan.pins]) {
+    if (!okDate(x.iso) || Planner.dow(x.iso) === 0) continue;
+    const was = x.iso; x.iso = toSunday(was); x.satBusy = Planner.dow(was) === 6;
+    if (!x.satBusy || plan.away.includes(x)) planMsg = longDate(was) + " is not a Sunday; using " + longDate(x.iso) + ".";
+  }
+  if (planMsg !== before) tidyMsg = planMsg;
+  savePlanState();
+}
+// Wait a moment before redrawing, so a tap on a button is not lost with the old screen.
+function planDateLeft() { setTimeout(() => { if (plan && planOpen && !plan.draft) { tidyPlanDates(); render(); } }, 300); }
+function setPin(i, v) { const { iso, satBusy, note } = plan.pins[i], p = {iso, satBusy, note:note || ""}; if (v === "o") p.other = ""; else if (v.startsWith("a:")) p.area = v.slice(2); else if (v.startsWith("c:")) p.church = v.slice(2); plan.pins[i] = p; planChanged(); }
+function setFeastPick(id, v) { plan.feasts[id] = v === "o" ? {other:""} : v === "s" ? {skip:true} : {church:v}; planChanged(); }
+function makeDraft() {
+  planMsg = ""; tidyPlanDates();
+  if (plan.pins.some(p => !p.iso || !(p.church || p.area || sheetText(p.other))) || plan.away.some(a => !a.iso)) { planMsg = "Complete or remove the unfinished line first."; planChanged(); window.scrollTo(0, 0); return; }
+  const bad = [...plan.away, ...plan.pins].find(x => x.iso && (!okDate(x.iso) || x.iso < plan.start));
+  if (bad) { planMsg = okDate(bad.iso) ? longDate(bad.iso) + " is before the first Sunday of the rotation. Correct or remove it." : "One of the dates has an incomplete year. Correct it first."; planChanged(); window.scrollTo(0, 0); return; }
+  if (!visitHistory) { planMsg = "Past visits have not loaded yet, so the order would be wrong. Check the connection and reopen the app."; planChanged(); window.scrollTo(0, 0); return; }
+  if (!plan.away.length && !plan.awayNone) { planMsg = "Which Sundays are you unavailable? Add them, or tick that there are none."; planChanged(); window.scrollTo(0, 0); return; }
+  const churches = planLocations(false), fs = planFeasts(churches);
+  if (fs.some(f => f.pick.other != null && !sheetText(f.pick.other))) { planMsg = "Type the place for the feast, or choose a church."; planChanged(); window.scrollTo(0, 0); return; }
+  const pins = plan.pins.map(p => ({...p, why:sheetText(p.note), ...(p.other != null ? {other:sheetText(p.other)} : {})}));
+  for (const f of fs) if (!f.pick.skip) pins.push({iso:f.iso, why:feastName(f.key), ...(f.pick.other != null ? {other:sheetText(f.pick.other)} : {church:f.pick.church})});
+  const r = Planner.build({start:plan.start, churches, taken:planTaken(), buffers:plan.buffers, near:plan.near, away:plan.away.map(a => ({...a, label:sheetText(a.label)})), pins});
+  const noSat = plan.sats ? Planner.suggestSaturdays(r.items, planLocations(true).filter(c => !visitRows().some(v => v.iso >= plan.start && Planner.matchDisp(v.community, c)))) : [];
+  plan.draft = {items:r.items, warnings:r.warnings, noSat}; planMsg = "";
+  planChanged(); window.scrollTo(0, 0);
+}
+function draftMissing() {
+  const has = plan.draft.items.map(i => i.church).concat(Object.values(planTaken()));
+  return planLocations(false).filter(l => !has.some(c => Planner.matchDisp(c, l)));
+}
+function renderDraft() {
+  const d = plan.draft, churches = planLocations(false), n = t => d.items.filter(i => i.type === t).length;
+  const byCity = churches.slice().sort((a, b) => a.city.localeCompare(b.city)), missing = draftMissing(), sats = d.items.filter(i => i.sat && i.sat.on).length;
+  let h = "";
+  if (planMsg) h += `<div class="offline-note">${ic("warn")} ${esc(planMsg)}</div>`;
+  if (scriptVersion !== null && scriptVersion.slice(0, 10) < "2026-12-25") h += `<div class="offline-note">${ic("warn")} <span>Before you save, update the Apps Script. The current one stops recording visits below row 60 of the sheet.</span></div>`;
+  d.warnings.forEach(w => { h += `<div class="offline-note">${ic("warn")} <span>${longDate(w.iso)} ${esc(w.text)}.</span></div>`; });
+  h += `<div class="small" style="padding:0 6px 10px">${n("visit")} visits · ${n("buffer")} buffer · ${n("away")} away or maybe${sats ? " · " + sats + " Saturday" + (sats === 1 ? "" : "s") : ""}. Tap a church to change it; the two Sundays swap.</div>`;
+  let ym = "";
+  d.items.forEach((it, k) => {
+    const dt = pdate(it.iso), m = it.iso.slice(0, 7);
+    if (m !== ym) { h += (ym ? "</div>" : "") + `<div class="month-hdr">${dt.toLocaleDateString("en-US", {month:"long", year:"numeric"})}</div><div class="card">`; ym = m; }
+    const known = churches.some(c => c.disp === it.church), wd = Planner.dow(it.iso) ? dt.toLocaleDateString("en-US", {weekday:"long"}) : "";
+    const gap = it.last ? Math.round(Planner.daysBetween(it.last, it.iso) / 30.4) : null;
+    const sub = [wd, it.area === "TENTATIVE" ? "tentative" : "", it.type === "visit" && known ? lastText(it.last) + (gap != null ? ` (${gap} mo)` : "") : "", it.why && !(Planner.feastOn(it.iso) && it.why === feastName(Planner.feastOn(it.iso).key)) ? it.why : ""].filter(Boolean).join(" · ");
+    h += `<div class="prow ${it.type === "visit" ? "" : "quiet"}">${dateBlock(fmtSheetDate(dt))}<div class="vmain">
+      <select aria-label="${longDate(it.iso)}" ${planSaving ? "disabled" : ""} onchange="draftSet(${k},this.value)">${known ? "" : `<option value="" selected>${esc(it.church)}</option>`}
+        ${it.type === "buffer" ? "" : '<option value="__buffer">Leave as a buffer</option>'}<optgroup label="Church">${byCity.map(c => `<option value="${esc(c.disp)}" ${c.disp === it.church ? "selected" : ""}>${esc(c.disp)}</option>`).join("")}</optgroup></select>
+      ${sub ? `<div class="vprev">${esc(sub)}</div>` : ""}${feastTag(it.iso)}
+      ${it.sat ? `<div><button class="satadd ${it.sat.on ? "on" : ""}" aria-pressed="${it.sat.on}" ${planSaving ? "disabled" : ""} onclick="plan.draft.items[${k}].sat.on=!plan.draft.items[${k}].sat.on;planChanged()">${it.sat.on ? "✓" : "＋"} Sat: ${esc(it.sat.community)} · ${it.sat.miles} mi</button></div>` : ""}</div></div>`;
+  });
+  h += "</div>";
+  if (missing.length) h += `<div class="flabel">Not in this draft (tap to add at the end)</div><div class="chips">${missing.map(l => `<button class="chip" onclick="draftAdd(${esc(JSON.stringify(l.disp))})">＋ ${esc(l.disp)}</button>`).join("")}</div>`;
+  if (d.noSat.length) h += `<div class="small" style="padding:0 6px 14px">No Saturday found within 200 miles for ${esc(d.noSat.join(", "))}.</div>`;
+  h += `<button class="big" ${planSaving ? "disabled" : ""} onclick="savePlan()">${planSaving ? "Saving…" : "Save to schedule"}</button>
+    <button class="big alt" ${planSaving ? "disabled" : ""} onclick="planOpen=false;schedView='proposed';planMsg='';render();window.scrollTo(0,0)">Keep as a proposal</button>
+    <button class="big alt" ${planSaving ? "disabled" : ""} onclick="backToQuestions()">Change my answers</button>
+    <button class="big alt danger" ${planSaving ? "disabled" : ""} onclick="discardPlan()">Discard this plan</button>`;
+  return h;
+}
+function backToQuestions() { if (!confirm("Go back to the questions? Changes made on the draft are lost.")) return; plan.draft = null; planMsg = ""; planChanged(); window.scrollTo(0, 0); }
+function discardPlan() { if (!confirm("Discard this plan? The schedule is not touched.")) return; plan = null; planOpen = false; savePlanState(); render(); window.scrollTo(0, 0); }
+// Put a church (or a buffer) on a Sunday. If the church already has a Sunday, the two swap.
+function draftSet(k, v) {
+  const items = plan.draft.items, it = items[k]; if (!v) return;
+  const put = (a, c) => { const { satBusy, ...x } = c; return {iso:a.iso, ...(a.satBusy ? {satBusy:true} : {}), ...x}; };
+  const { iso, ...mine } = it; delete mine.sat;
+  if (mine.why && mine.type === "visit") mine.why = "";
+  if (v === "__buffer") items[k] = put(it, Planner.buffer());
+  else {
+    const j = items.findIndex((x, i) => i !== k && x.church === v);
+    if (j >= 0) { const { iso: _, ...theirs } = items[j]; theirs.why = ""; delete theirs.sat; items[k] = put(it, theirs); items[j] = put(items[j], mine.type === "away" ? Planner.buffer() : mine); }
+    else { const l = planLocations(false).find(x => x.disp === v); items[k] = put(it, {type:"visit", church:l.disp, area:l.area, last:l.last, why:""}); }
+  }
+  resuggest(); planChanged();
+}
+function draftAdd(disp) {
+  const items = plan.draft.items, l = planLocations(false).find(x => x.disp === disp), taken = planTaken();
+  let s = plan.start; const used = new Set(items.map(i => i.iso));
+  const last = items.length ? items[items.length - 1].iso : ""; while (s <= last || used.has(s) || taken[s] !== undefined) s = Planner.addDays(s, 7);
+  items.push({iso:s, type:"visit", church:l.disp, area:l.area, last:l.last, why:""});
+  resuggest(); planChanged();
+}
+// Saturdays follow the churches; ones already chosen stay chosen if still suggested.
+function resuggest() {
+  if (!plan.sats) return;
+  const on = new Set(plan.draft.items.filter(i => i.sat && i.sat.on).map(i => i.sat.community));
+  plan.draft.noSat = Planner.suggestSaturdays(plan.draft.items, planLocations(true).filter(c => !visitRows().some(v => v.iso >= plan.start && Planner.matchDisp(v.community, c))));
+  plan.draft.items.forEach(i => { if (i.sat && on.has(i.sat.community)) i.sat.on = true; });
+}
+// One row at a time. Before each run the sheet is read again and rows already
+// there are skipped, so a retry after a lost connection cannot write twice.
+async function savePlan() {
+  if (planSaving || !plan || !plan.draft) return;
+  // Make sure this is the newest copy before anything is written.
+  const mine = plan.updated; clearTimeout(planTimer);
+  while (planSyncing) await new Promise(r => setTimeout(r, 100));
+  const reached = await syncProposal();
+  if (!plan || !plan.draft || plan.updated !== mine) { planMsg = "The proposal was changed on another device. This is the newest copy; look it over, then save."; render(); window.scrollTo(0, 0); return; }
+  if (!reached) { planMsg = "Could not reach the Google Sheet to check for a newer copy. Nothing was saved; try again."; render(); window.scrollTo(0, 0); return; }
+  if (planSaving || !confirm(`Add these ${plan.draft.items.length} dates to the schedule in the Google Sheet?`)) return;
+  planSaving = true; planMsg = ""; render();
+  let done = 0; const total = plan.draft.items.length;
+  try {
+    await fetchSchedule();
+    if (fetchError) throw new Error(fetchError);
+    const have = datedRows();
+    const clash = plan.draft.items.find(i => have[i.iso] !== undefined && sheetText(have[i.iso]) !== sheetText(i.church));
+    if (clash) throw new Error(`${longDate(clash.iso)} now has ${have[clash.iso]} on the schedule. Go back to the questions to plan around it`);
+    for (const i of plan.draft.items) {
+      done++;
+      if (have[i.iso] !== undefined) continue;
+      syncMsg = {kind:"syncing", text:`Saving ${done} of ${total}…`}; renderBanner();
+      const sat = i.sat && i.sat.on, why = i.type === "visit" && i.why !== "your choice" && i.why !== "your city choice" ? i.why.replace(/^your (city )?choice · /, "") : "";
+      await postJSON({action:"addVisit", satDate:sat ? fmtSheetDate(pdate(Planner.addDays(i.iso, -1))) : "", community:sat ? i.sat.community : "", sunDate:fmtSheetDate(pdate(i.iso)), church:i.church, area:i.area, notes:why});
+    }
+    planSaving = false; plan = null; savePlanState(); planOpen = false; schedView = "current";
+    syncMsg = {kind:"ok", text:"Rotation saved"}; renderBanner();
+    setTimeout(() => { if (syncMsg && syncMsg.kind === "ok") { syncMsg = null; renderBanner(); } }, 4000);
+    await fetchSchedule(); window.scrollTo(0, 0);
+  } catch (e) {
+    planSaving = false; syncMsg = null; renderBanner();
+    planMsg = "Not finished: " + (e.message || "network error") + ". Tap Save to schedule to continue; dates already saved are skipped.";
+    render(); window.scrollTo(0, 0);
+  }
 }
 
 /* ═══ Liturgy tab ═══ */
@@ -1441,6 +1811,29 @@ function copyDist(i) {
 }
 
 /* ═══ Feasts tab ═══ */
+// Schedule → Feasts. A visit on a major feast, or its eve, fills in that feast's
+// record. Runs only on lists freshly read from the sheet, never on a saved copy.
+let schedFresh = false, feastsFresh = false;
+function visitRows() {
+  return rows.filter(r => rowKind(r) === "visit" && r.churchVisit && parseSheetDate(r.sunDate) && !pendingDeleteRows.has(r.sheetRow))
+    .map(r => ({iso:isoLocal(parseSheetDate(r.sunDate)), church:r.churchVisit, sat:isoLocal(parseSheetDate(r.satDate)), community:r.communityVisit}));
+}
+function linkFeasts() {
+  if (!schedFresh || !feastsFresh || !sheetSync || !feasts || unsyncedRows.size || planSaving) return;
+  const c = Planner.feastChanges(visitRows(), feasts, isoLocal(today0()));
+  if (!c.save.length && !c.remove.length) return;
+  for (const f of c.save) { const i = feasts.findIndex(x => x.id === f.id); if (i >= 0) feasts[i] = f; else feasts.unshift(f); }
+  feasts = feasts.filter(f => !c.remove.includes(f.id));
+  localStorage.setItem("westsus_feasts_v1", JSON.stringify(feasts));
+  c.save.forEach(item => syncSend({action:"saveFeast", item}));
+  c.remove.forEach(id => syncSend({action:"deleteFeast", id}));
+  if (tab === "feasts") render();
+}
+function feastTag(iso) {
+  const f = Planner.feastOn(iso);
+  return f ? `<div class="ftag">${ic(FEAST_IC[f.key])} ${f.eve ? "Eve of " : ""}${esc(feastName(f.key))}</div>` : "";
+}
+const fromSchedule = f => !!f && !!Planner.autoFeasts(visitRows())[f.id];
 function seedFeasts() { feasts = DEFAULT_FEAST_VISITS.map((f,i) => ({id:"seed"+i, year:f.year, feast:f.feast, location:f.location, notes:f.notes||"", isMonkPriest:!!f.isMonkPriest})); localStorage.setItem("westsus_feasts_v1", JSON.stringify(feasts)); }
 function feastName(key) { const f = MAJOR_FEASTS.find(x => x.key === key); return f ? f.name : key; }
 function feastIcon(key) { const f = MAJOR_FEASTS.find(x => x.key === key); return `<span class="ficon">${ic(FEAST_IC[key] || "star")}</span>`; }
@@ -1485,13 +1878,19 @@ function openFeastForm(id) {
       <div class="frow"><label>Location</label><input id="ff_loc" placeholder="Church and city" value="${f?esc(f.location):""}"></div>
       <div class="frow"><label>Notes</label><input id="ff_notes" placeholder="optional" value="${f?esc(f.notes):""}"></div></div>
     <div class="fgroup"><div class="frow"><label>As monk-priest (pre-episcopal)</label><input type="checkbox" id="ff_monk" style="flex:0;width:22px;height:22px" ${f&&f.isMonkPriest?"checked":""}></div></div>
-    ${f?`<div class="fgroup"><div class="frow" style="justify-content:center"><button class="mbtn danger" onclick="delFeast('${id}')">Delete this record</button></div></div>`:""}`);
+    ${fromSchedule(f)?'<div class="center small" style="padding:4px 20px">This record comes from the Schedule. Change or delete the visit there and it follows.</div>':f?`<div class="fgroup"><div class="frow" style="justify-content:center"><button class="mbtn danger" onclick="delFeast('${id}')">Delete this record</button></div></div>`:""}`);
 }
 function saveFeast(id) {
   const loc = $("#ff_loc").value.trim(); if (!loc) { alert("Location is required."); return; }
   const rec = {year:+$("#ff_year").value, feast:$("#ff_feast").value, location:loc, notes:$("#ff_notes").value.trim(), isMonkPriest:$("#ff_monk").checked};
   let saved;
-  if (id) { const i = feasts.findIndex(x => String(x.id) === id); if (i >= 0) saved = feasts[i] = {...feasts[i], ...rec}; }
+  const old = id && feasts.find(x => String(x.id) === id);
+  if (old && String(id).startsWith("auto-") && (old.year !== rec.year && String(old.year) !== String(rec.year) || old.feast !== rec.feast || old.location !== rec.location)) {
+    // Corrected by hand: it becomes a hand-typed record, which the Schedule link leaves alone.
+    feasts = feasts.filter(x => x !== old); syncSend({action:"deleteFeast", id});
+    saved = {...rec, id:newId("f")}; feasts.unshift(saved);
+  }
+  else if (id) { const i = feasts.findIndex(x => String(x.id) === id); if (i >= 0) saved = feasts[i] = {...feasts[i], ...rec}; }
   else { saved = {...rec, id:newId("f")}; feasts.unshift(saved); }
   localStorage.setItem("westsus_feasts_v1", JSON.stringify(feasts)); closeModal(); render();
   if (saved) syncSend({action:"saveFeast", item:saved});
@@ -1525,9 +1924,9 @@ function renderBanner() {
 }
 
 /* ═══ Init ═══ */
-document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => { const changed = tab !== t.dataset.tab; tab = t.dataset.tab; render(); if (changed) window.scrollTo(0, 0); }));
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !loading) { fetchSchedule(); fetchSynced(); fetchAssignments(); refreshFcmToken(); } });
-window.addEventListener("focus", () => { if (!loading) fetchSchedule(); });
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => { const changed = tab !== t.dataset.tab || planOpen; planOpen = false; tab = t.dataset.tab; render(); if (changed) window.scrollTo(0, 0); }));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !loading) { fetchSchedule(); fetchSynced(); fetchAssignments(); syncProposal(); refreshFcmToken(); } });
+window.addEventListener("focus", () => { if (!loading) fetchSchedule(); syncProposal(); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 if (!feasts) seedFeasts();
 render();
@@ -1536,6 +1935,7 @@ fetchSynced();
 fetchPriests();
 fetchHistory();
 fetchAssignments();
+syncProposal();
 refreshFcmToken();
 </script>
 </body>

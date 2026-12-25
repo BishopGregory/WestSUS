@@ -6,25 +6,37 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="WestSUS">
-<meta name="theme-color" content="#13294b" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d1a30" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#13294b">
+<script>
+// Light unless he chooses otherwise in Settings ("light", "dark" or "auto" = same as the phone).
+// Runs before the page is drawn, so there is no flash of the other mode.
+function applyTheme() {
+  let t = "light"; try { t = localStorage.getItem("theme") || "light"; } catch (e) {}
+  const dark = t === "dark" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#0d1a30" : "#13294b";
+}
+applyTheme(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+</script>
 <title>WestSUS</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" href="icon-192.png">
 <style>
 :root {
-  --bg:#f6f0e4; --card:#fffcf6; --text:#2b1f1a; --sec:#83715f; --sep:#e9dfcd;
-  --accent:#7d1d2c; --accent-soft:rgba(125,29,44,0.08); --gold:#a8823a; --gold-soft:rgba(168,130,58,0.14);
-  --red:#b3261e; --green:#2f6b3a; --purple:#6d4a8c; --shadow:0 1px 2px rgba(60,35,20,0.06),0 2px 10px rgba(60,35,20,0.05);
+  color-scheme:light;
+  --bg:#edf1f7; --card:#ffffff; --text:#1b2433; --sec:#5a667b; --sep:#d9e0eb;
+  --accent:#1f3f75; --accent-soft:rgba(31,63,117,0.09); --gold:#8a6726; --gold-soft:rgba(168,130,58,0.16);
+  --red:#b3261e; --green:#2f6b3a; --purple:#6d4a8c; --shadow:0 1px 2px rgba(19,41,75,0.06),0 2px 10px rgba(19,41,75,0.06);
   --navy:#13294b; --navy2:#1c3866; --brass:#d9b76c; --onnavy:#c9d2e2;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
 }
-@media (prefers-color-scheme: dark) { :root {
-  --bg:#16100e; --card:#221917; --text:#f2e9dc; --sec:#a8978a; --sep:#3a2c27;
-  --accent:#d8b46a; --accent-soft:rgba(216,180,106,0.12); --gold:#b8955a; --gold-soft:rgba(184,149,90,0.14); --wine:#4d1820; --navy:#0d1a30; --navy2:#142646;
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --bg:#0a1424; --card:#13213a; --text:#e9eef7; --sec:#9aa8bf; --sep:#26385a;
+  --accent:#d9b76c; --accent-soft:rgba(217,183,108,0.12); --gold:#c9a55c; --gold-soft:rgba(201,165,92,0.14); --wine:#1f3862; --navy:#0d1a30; --navy2:#142646;
   --red:#f08a80; --green:#8fcf98; --purple:#c3a6dd; --shadow:none;
-} }
+}
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 html { scroll-padding-top:112px; }
 body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); padding-bottom:calc(70px + env(safe-area-inset-bottom)); }
@@ -32,6 +44,7 @@ svg.i { width:1em; height:1em; vertical-align:-0.15em; fill:none; stroke:current
 header { position:sticky; top:0; z-index:20; background-color:var(--navy); padding:calc(10px + env(safe-area-inset-top)) 16px 8px; display:flex; align-items:center; justify-content:space-between; padding-left:calc(18px + env(safe-area-inset-left)); padding-right:calc(10px + env(safe-area-inset-right)); background-image:linear-gradient(to right, transparent, var(--brass) 15%, var(--brass) 85%, transparent), linear-gradient(160deg, var(--navy2), var(--navy) 70%); background-size:100% 2px, 100% 100%; background-repeat:no-repeat; background-position:bottom, top; }
 .brand { display:flex; align-items:center; gap:11px; min-width:0; }
 .brand img { width:46px; height:auto; display:block; flex-shrink:0; }
+.logobtn { border:none; background:none; padding:0; cursor:pointer; border-radius:50%; flex-shrink:0; }
 .brand .sep { width:1px; height:26px; background:var(--brass); opacity:0.7; flex-shrink:0; }
 header h1 { font-family:var(--serif); font-size:25px; margin:0; font-weight:600; letter-spacing:0.2px; color:#fff; white-space:nowrap; }
 .hbtns { display:flex; gap:2px; min-height:42px; }
@@ -61,7 +74,7 @@ main { padding:12px 12px 0; max-width:720px; margin:0 auto; }
 .vnotes { font-size:11.5px; color:var(--sec); font-style:italic; margin-top:2px; }
 .satrow { font-size:11px; color:var(--purple); background:rgba(109,74,140,0.09); border-radius:6px; padding:2px 8px; display:inline-block; margin:0 0 7px 58px; }
 .badge { font-size:10px; font-weight:700; padding:3px 8px; border-radius:99px; flex-shrink:0; letter-spacing:0.4px; background:var(--bb); color:var(--bf); }
-@media (prefers-color-scheme: dark) { .badge { background:transparent; color:var(--bb); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--bb) 45%, transparent); } }
+:where(:root[data-theme="dark"]) .badge { background:transparent; color:var(--bb); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--bb) 45%, transparent); }
 .done .vdate { background:transparent; color:var(--sec); }
 .done .vchurch { font-weight:400; color:var(--sec); }
 .done .vchurch::before { content:"✓ "; color:var(--gold); }
@@ -75,11 +88,11 @@ main { padding:12px 12px 0; max-width:720px; margin:0 auto; }
 .tab.active { color:var(--brass); font-weight:700; }
 .tab.active .ti { background:var(--brass); color:#13294b; }
 .tab:focus-visible, .hbtn:focus-visible { outline:2px solid var(--brass); outline-offset:-2px; }
-.banner { position:fixed; bottom:calc(76px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:var(--card); border:1px solid var(--sep); border-radius:99px; padding:8px 16px; font-size:12.5px; box-shadow:0 6px 24px rgba(40,20,10,0.22); z-index:40; display:flex; gap:8px; align-items:center; max-width:90vw; }
+.banner { position:fixed; bottom:calc(76px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:var(--card); border:1px solid var(--sep); border-radius:99px; padding:8px 16px; font-size:12.5px; box-shadow:0 6px 24px rgba(10,20,40,0.22); z-index:40; display:flex; gap:8px; align-items:center; max-width:90vw; }
 .banner .i { color:var(--gold); font-size:15px; }
 .banner button { border:none; background:var(--accent); color:var(--card); border-radius:99px; padding:6px 14px; font-size:12px; font-weight:600; cursor:pointer; }
-.modal-bg { position:fixed; inset:0; background:rgba(30,15,10,0.45); z-index:50; display:flex; align-items:flex-end; justify-content:center; }
-.modal { background:var(--bg); width:100%; max-width:600px; max-height:92vh; border-radius:20px 20px 0 0; overflow-y:auto; padding:0 14px 30px; box-shadow:0 -8px 30px rgba(30,15,10,0.2); }
+.modal-bg { position:fixed; inset:0; background:rgba(10,20,40,0.45); z-index:50; display:flex; align-items:flex-end; justify-content:center; }
+.modal { background:var(--bg); width:100%; max-width:600px; max-height:92vh; border-radius:20px 20px 0 0; overflow-y:auto; padding:0 14px 30px; box-shadow:0 -8px 30px rgba(10,20,40,0.2); }
 .modal-hdr { position:sticky; top:0; background:var(--bg); display:flex; justify-content:space-between; align-items:center; padding:12px 2px 10px; z-index:5; gap:6px; border-bottom:1px solid var(--sep); margin-bottom:12px; }
 .modal-hdr h2 { font-family:var(--serif); font-size:19px; font-weight:600; margin:0; text-align:center; flex:1; }
 .mbtn { border:none; background:none; color:var(--accent); font-size:15px; cursor:pointer; font-weight:400; min-width:52px; min-height:44px; font-family:inherit; display:inline-flex; align-items:center; justify-content:center; gap:6px; }
@@ -110,12 +123,12 @@ main { padding:12px 12px 0; max-width:720px; margin:0 auto; }
 .chips { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px; }
 .chip { display:inline-flex; align-items:center; gap:5px; font-size:13px; padding:7px 13px; border-radius:99px; background:var(--card); cursor:pointer; border:1px solid var(--sep); color:var(--text); font-family:inherit; }
 .dhandle { touch-action:none; cursor:grab; color:var(--sec); font-size:20px; min-width:40px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; user-select:none; -webkit-user-select:none; }
-.dgroup.dragging { box-shadow:0 8px 24px rgba(30,15,10,0.3); border-color:var(--accent); opacity:0.95; }
+.dgroup.dragging { box-shadow:0 8px 24px rgba(10,20,40,0.3); border-color:var(--accent); opacity:0.95; }
 .chip.on { background:var(--accent); color:var(--card); border-color:var(--accent); }
 .partline { display:flex; justify-content:space-between; padding:9px 14px; font-size:13px; border-bottom:1px solid var(--sep); cursor:pointer; }
 .assignee { color:var(--accent); font-weight:600; }
-.offline-note { background:rgba(200,140,30,0.12); color:#8f5f0c; font-size:12px; padding:9px 12px; border-radius:12px; margin-bottom:10px; display:flex; gap:6px; align-items:center; }
-@media (prefers-color-scheme: dark) { .vdate { background:var(--wine); color:#f0dcae; } .today-row .vdate { background:var(--accent); color:#1a120f; } .chip.on, .banner button { color:#1a120f; } .offline-note { color:var(--gold); } .special.tentative { color:#e0a55a; } }
+.offline-note { background:#fbf0d9; color:#7a500a; font-size:12px; padding:9px 12px; border-radius:12px; margin-bottom:10px; display:flex; gap:6px; align-items:center; }
+:where(:root[data-theme="dark"]) .vdate { background:var(--wine); color:#f0dcae; } :where(:root[data-theme="dark"]) .today-row .vdate { background:var(--accent); color:#0d1a30; } :where(:root[data-theme="dark"]) .chip.on, :where(:root[data-theme="dark"]) .banner button { color:#0d1a30; } :where(:root[data-theme="dark"]) .offline-note { background:var(--gold-soft); color:var(--gold); } :where(:root[data-theme="dark"]) .special.tentative { color:#e0a55a; }
 a.tel { color:var(--accent); text-decoration:none; }
 .msgbox { background:var(--card); border:1px solid var(--sep); border-radius:12px; padding:12px 14px; font-size:13px; line-height:1.55; white-space:pre-wrap; margin-bottom:10px; }
 .dot { width:8px; height:8px; border-radius:99px; flex-shrink:0; display:inline-block; }
@@ -131,13 +144,12 @@ a.tel { color:var(--accent); text-decoration:none; }
 .frow input.wide, .frow select.wide { text-align:left; }
 .prow { padding:10px 12px; border-bottom:1px solid var(--sep); display:flex; gap:12px; }
 .prow .vdate { align-self:flex-start; }
-input[type=date] { color-scheme:light dark; }
 .prow:last-child { border-bottom:none; }
 .prow select { width:100%; border:none; background:none; color:var(--text); font:500 15.5px -apple-system,sans-serif; padding:5px 0; min-height:32px; text-overflow:ellipsis; }
 .prow.quiet select { color:var(--sec); font-style:italic; }
 .satadd { font-size:12px; font-family:inherit; border:1px dashed var(--purple); color:var(--purple); background:none; border-radius:99px; padding:5px 11px; min-height:32px; margin-top:6px; cursor:pointer; text-align:left; }
 .satadd.on { border-style:solid; background:rgba(109,74,140,0.12); font-weight:600; }
-@media (prefers-color-scheme: dark) { .big { color:#1a120f; } .big.alt { color:var(--accent); } }
+:where(:root[data-theme="dark"]) .big { color:#0d1a30; } :where(:root[data-theme="dark"]) .big.alt { color:var(--accent); }
 .ficon { color:var(--gold); font-size:19px; display:inline-flex; }
 </style>
 </head>
@@ -171,9 +183,10 @@ input[type=date] { color-scheme:light dark; }
 <symbol id="i-t-liturgy" viewBox="0 0 24 24"><path d="M6.5 9.5h11c0 4-2 6.5-5.5 6.5S6.5 13.500 6.500 9.500zM12 16v4M8 21h8M12 2.500v4.500M10.300 4.200h3.400"/></symbol>
 <symbol id="i-t-feasts" viewBox="0 0 24 24"><path d="M12 9.500c2 2.300 3 3.800 3 5.200a3 3 0 0 1-6 0c0-1.400 1-2.900 3-5.200zM5 17.500c1.200 2.500 3.800 4 7 4s5.800-1.500 7-4M12 2v4M4.500 5l2.300 2.800M19.500 5l-2.300 2.800"/></symbol>
 <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5.500" cy="18.500" r="2"/><circle cx="18.500" cy="5.500" r="2"/><path d="M7.500 18.500H15a3.250 3.250 0 0 0 0-6.500H9a3.250 3.250 0 0 1 0-6.500h7.500"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.200"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.640 5.640l2.120 2.120M16.240 16.240l2.120 2.120M18.360 5.640l-2.120 2.120M7.760 16.240l-2.120 2.120"/><circle cx="12" cy="12" r="6"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.500 5.500L8 12l6.500 6.500"/></symbol>
 </defs></svg>
-<header><div class="brand"><img src="logo-mark.png" alt="WestSUS" width="46" height="46"><span class="sep"></span><h1 id="title">Schedule</h1></div><div class="hbtns" id="hbtns"></div></header>
+<header><div class="brand"><button class="logobtn" aria-label="Settings" title="Settings" onclick="openSettings()"><img src="logo-mark.png" alt="WestSUS" width="46" height="46"></button><span class="sep"></span><h1 id="title">Schedule</h1></div><div class="hbtns" id="hbtns"></div></header>
 <main id="main"></main>
 <nav class="tabbar">
   <button class="tab active" data-tab="schedule"><span class="ti"><svg class="i"><use href="#i-t-schedule"/></svg></span>Schedule</button>
@@ -471,7 +484,7 @@ function render() {
   else if (tab === "priests") hb.innerHTML = fcmOn()
     ? `<button class="hbtn" title="Add priest" onclick="openAddPriest()">${ic("plus")}</button><button class="hbtn" title="${esc(fcmStatusText())}" onclick="enableNotifications()">${ic("bell")}</button>`
     : `<button class="hbtn" title="Add priest" onclick="openAddPriest()">${ic("plus")}</button><button class="hbtn" title="Enable anniversary notifications" onclick="enableNotifications()">${ic("belloff")}</button>`;
-  else hb.innerHTML = "";
+  else hb.innerHTML = `<button class="hbtn" title="Settings" onclick="openSettings()">${ic("gear")}</button>`;
   const m = $("#main");
   if (tab === "schedule") m.innerHTML = planOpen ? renderPlanner() : schedSwitch() + (schedView === "proposed" ? renderProposed() : renderSchedule());
   else if (tab === "priests") m.innerHTML = renderPriests();
@@ -1157,6 +1170,15 @@ function saveLocation() {
 function showModal(html) { $("#modal").innerHTML = `<div class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`; }
 function closeModal() { $("#modal").innerHTML = ""; }
 function updateList(id, html) { const el = document.getElementById(id); if (el) el.innerHTML = html; }
+
+/* ═══ Settings ═══ */
+function openSettings() {
+  const now = localStorage.getItem("theme") || "light";
+  const opt = (v, t) => `<label class="frow" style="cursor:pointer"><span>${t}</span><input type="radio" name="theme" value="${v}" style="flex:0 0 auto;width:22px;height:22px;accent-color:var(--accent)" ${v === now ? "checked" : ""} onchange="localStorage.setItem('theme',this.value);applyTheme()"></label>`;
+  showModal(`<div class="modal-hdr"><span style="width:52px"></span><h2>Settings</h2><button class="mbtn bold" onclick="closeModal()">Done</button></div>
+    <div class="flabel">Appearance</div><div class="fgroup">${opt("light", "Light")}${opt("dark", "Dark")}${opt("auto", "Same as phone")}</div>
+    <div class="center small" style="padding:4px 20px">Kept on this device.</div>`);
+}
 
 /* ═══ Schedule add/edit ═══ */
 const AREAS = ["DFW","HOU","SA","AZ","OK","NM","OTHER","FIXED","FEAST","DONE","OPEN","TENTATIVE"];

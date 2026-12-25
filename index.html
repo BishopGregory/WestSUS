@@ -220,7 +220,19 @@ let showDone = false;   // completed visits start folded into one row
 let distributions = safeParse("liturgy_dists", []);
 // The same parish entered under two names in the Priests tab: show one name.
 const CHURCH_ALIASES = {"st. meena, keller": "St. Meena, Fort Worth"};
-function normPriests(list) { return (list || []).map(p => { const a = CHURCH_ALIASES[String(p.church || "").trim().toLowerCase()]; return a ? {...p, church:a} : p; }); }
+// A church typed slightly differently ("St. Mark Scottsdale", "st mark, scottsdale") is
+// read as the one in Locations, as long as exactly one fits. Anything else is left as typed.
+const churchKey = t => Planner.norm(String(t || "").replace(/,/g, " ").replace(/\band\b/gi, "&")).replace(/[^a-z0-9& ]/g, "").replace(/\s+/g, " ").trim();
+function canonChurch(t) {
+  const typed = String(t || "").trim().replace(/\s+/g, " "), alias = CHURCH_ALIASES[typed.toLowerCase()];
+  if (alias) return alias;
+  let list; try { list = allLocations(); } catch (e) { list = LOCATIONS_FULL; }   // added locations load a moment later
+  const k = churchKey(typed), hit = k ? [...new Set(list.filter(l => churchKey(l.name + " " + l.city) === k).map(l => l.name + ", " + l.city))] : [];
+  return hit.length === 1 ? hit[0] : typed;
+}
+// The app writes "Fr." itself, so a title typed with the name is dropped.
+const bareName = t => String(t || "").trim().replace(/^(fr\.?|father|abouna)\s+(?=\S)/i, "");
+function normPriests(list) { return (list || []).map(p => ({...p, first:bareName(p.first), church:canonChurch(p.church)})); }
 let priests = normPriests(safeParse("priests_cache", []));
 let priestsFetched = false;
 let notesStore = safeParse("westsus_notes_v1", {});          // { "First Last": [{date,text}] }
@@ -954,6 +966,24 @@ function addNotePrompt(name) {
 }
 function delNote(name, i) { notesStore[name].splice(i,1); if (!notesStore[name].length) delete notesStore[name]; saveNotes(); openNotes(name); }
 const PSTATES = ["TX","AZ","OK","NM"];
+// Church picker for the priest forms (id prefix pf or np): the Locations list, or "Other" to type one.
+function churchPicker(pre, current) {
+  const cur = canonChurch(current), all = allLocations().map(l => ({v:l.name + ", " + l.city, l})).sort((a, b) => a.l.city.localeCompare(b.l.city) || a.v.localeCompare(b.v));
+  const known = all.some(x => x.v === cur), group = (t, f) => { const g = all.filter(f); return g.length ? `<optgroup label="${t}">${g.map(x => `<option value="${esc(x.v)}" ${x.v === cur ? "selected" : ""}>${esc(x.v)}</option>`).join("")}</optgroup>` : ""; };
+  const other = !!cur && !known;
+  return `<div class="frow"><label for="${pre}_pick">Church</label><select id="${pre}_pick" onchange="churchPicked('${pre}')"><option value="">Choose…</option>
+      ${PSTATES.map(s => group("Churches, " + s, x => !x.l.isCommunity && x.l.state === s)).join("")}${group("Communities", x => x.l.isCommunity)}<option value="__other" ${other ? "selected" : ""}>Other church…</option></select></div>
+    <div class="frow" id="${pre}_otherrow" style="${other ? "" : "display:none"}"><label for="${pre}_other">Name, City</label><input id="${pre}_other" placeholder="e.g. St. Mark, Metairie" value="${other ? esc(cur) : ""}"></div>`;
+}
+function churchPicked(pre) {
+  const v = $("#" + pre + "_pick").value, l = allLocations().find(x => x.name + ", " + x.city === v);
+  $("#" + pre + "_otherrow").style.display = v === "__other" ? "" : "none";
+  if (!l) return;
+  if (PSTATES.includes(l.state)) $("#" + pre + "_state").value = l.state;
+  const a = $("#" + pre + "_area"), reg = LOCATIONS_BY_REGION.find(r => r.locations.includes(l.name + " · " + l.city));
+  if (a) { a.value = reg ? reg.area : ""; if (a.selectedIndex < 0) a.value = ""; }
+}
+const pickedChurch = pre => { const v = $("#" + pre + "_pick").value; return v === "__other" ? canonChurch($("#" + pre + "_other").value) : v; };
 function openPriestForm(name) {
   const p = priests.find(x => fullName(x) === name); if (!p) return;
   if (!p.row) { alert("This priest can't be edited until the roster loads from the sheet."); return; }
@@ -963,7 +993,7 @@ function openPriestForm(name) {
       <div class="frow"><label>First</label><input id="pf_first" value="${esc(p.first)}"></div>
       <div class="frow"><label>Last</label><input id="pf_last" value="${esc(p.last)}"></div></div>
     <div class="flabel">Assignment</div><div class="fgroup">
-      <div class="frow"><label>Church</label><input id="pf_church" value="${esc(p.church)}"></div>
+      ${churchPicker("pf", p.church)}
       <div class="frow"><label>State</label><select id="pf_state">${PSTATES.map(s=>`<option ${p.state===s?"selected":""}>${s}</option>`).join("")}</select></div></div>
     <div class="flabel">Contact</div><div class="fgroup"><div class="frow"><label>Phone</label><input id="pf_phone" inputmode="tel" value="${esc(p.phone||"")}"></div></div>
     <div class="flabel">Priesthood date</div><div class="fgroup"><div class="frow"><label>Date</label><input type="date" id="pf_priest" value="${esc(p.priesthood||"")}"></div></div>
@@ -971,7 +1001,7 @@ function openPriestForm(name) {
   `);
 }
 function savePriest(row) {
-  const first = $("#pf_first").value.trim(), church = $("#pf_church").value.trim();
+  const first = bareName($("#pf_first").value), church = pickedChurch("pf");
   if (!first || !church) { alert("First name and church are required."); return; }
   const body = {action:"updatePriest", rowIndex:row, first, last:$("#pf_last").value.trim(), church, state:$("#pf_state").value, phone:$("#pf_phone").value.trim(), priesthood:$("#pf_priest").value, hegumen:$("#pf_heg").value};
   const idx = priests.findIndex(x => x.row === row);
@@ -988,7 +1018,7 @@ function openAddPriest() {
       <div class="frow"><label>First</label><input id="np_first" placeholder="First name"></div>
       <div class="frow"><label>Last</label><input id="np_last" placeholder="Last name"></div></div>
     <div class="flabel">Assignment</div><div class="fgroup">
-      <div class="frow"><label>Church</label><input id="np_church" placeholder="e.g. St. Mark, Houston"></div>
+      ${churchPicker("np", "")}
       <div class="frow"><label>State</label><select id="np_state">${PSTATES.map(s=>`<option>${s}</option>`).join("")}</select></div>
       <div class="frow"><label>Area</label><select id="np_area"><option value="">—</option>${areas.map(a=>`<option>${a}</option>`).join("")}</select></div></div>
     <div class="flabel">Contact</div><div class="fgroup"><div class="frow"><label>Phone</label><input id="np_phone" inputmode="tel"></div></div>
@@ -1008,7 +1038,7 @@ function localRankFor(date) {
   return next === null ? max + 1 : prev === null ? next - 1 : (prev + next) / 2;
 }
 function saveNewPriest() {
-  const first = $("#np_first").value.trim(), last = $("#np_last").value.trim(), church = $("#np_church").value.trim();
+  const first = bareName($("#np_first").value), last = $("#np_last").value.trim(), church = pickedChurch("np");
   if (!first || !last || !church) { alert("First name, last name and church are required."); return; }
   const name = first + " " + last;
   if (priests.some(p => fullName(p).toLowerCase() === name.toLowerCase()) && !confirm("Fr. " + name + " is already in the list. Add him again?")) return;
